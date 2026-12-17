@@ -2,6 +2,10 @@
 
 **Predict task failures from resource histories and task events, then provide operator recommendations.**
 
+**[Try the public live demo](https://tempra-failure-prediction.vercel.app)** · [Browser demo and deployment guide](docs/web-demo.md)
+
+The Vercel-hosted demo runs the trained synthetic model in your browser. Explore 100 task windows, inspect resource charts and attention, try custom JSON inputs, and download predictions. No login or Python setup is needed. Inputs stay in your browser.
+
 An independent portfolio implementation of the architecture described in the project brief: causal temporal convolutions, a recurrent event encoder, stream fusion, temporal attention, and binary failure prediction. Includes a local dashboard, reproducible training, baseline comparison, leakage checks, and CI configuration.
 
 > Status: synthetic demo implemented. Google Cluster Trace 2019 reproduction and recovery evaluation have **not** been performed. The brief's **97.04% accuracy** is an unverified user-supplied claim, not a result of this repository. No TEMPRA paper or original implementation was supplied. The attached BGP-Net paper concerns a different task and is not the source of this model.
@@ -92,6 +96,9 @@ These default bands are not learned or cost-validated. Task failure does not pro
 - `src/tempra/cli.py`: training, baseline, reporting and inference.
 - `src/tempra/policy.py`: pure recommendation function.
 - `app.py`: synthetic Streamlit demonstration.
+- `web/`: public browser demo with exported synthetic weights and tested JavaScript inference.
+- `scripts/export_web.py`: PyTorch weight and parity-fixture export.
+- `vercel.json`: static deployment configuration; GitHub is connected to Vercel for future deployments.
 - `tests/`: causality, gradients, leakage, policy boundaries and end-to-end checks.
 - `docs/`: data contract, limitations, results and interview walkthrough.
 
