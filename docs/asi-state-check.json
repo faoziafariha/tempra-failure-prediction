@@ -1,0 +1,1619 @@
+{
+ "method": "min/max of state_public in Parquet footers, one hour per day",
+ "days": 185,
+ "rows_covered": 273421572,
+ "requested_mb": 15.31,
+ "summary": {
+  "['Unknown']": 109,
+  "['Standby', 'Unknown']": 76
+ },
+ "sampled": [
+  {
+   "day": 0,
+   "hour": 12,
+   "rows": 1142230,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 1,
+   "hour": 19,
+   "rows": 1067847,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 2,
+   "hour": 2,
+   "rows": 1087660,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 3,
+   "hour": 9,
+   "rows": 1028980,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 4,
+   "hour": 16,
+   "rows": 1103760,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 5,
+   "hour": 23,
+   "rows": 1144571,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 6,
+   "hour": 6,
+   "rows": 1042495,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 7,
+   "hour": 13,
+   "rows": 1128227,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 8,
+   "hour": 20,
+   "rows": 1137702,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 9,
+   "hour": 3,
+   "rows": 1114202,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 10,
+   "hour": 10,
+   "rows": 1154659,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 11,
+   "hour": 17,
+   "rows": 1137590,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 12,
+   "hour": 0,
+   "rows": 1166462,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 13,
+   "hour": 7,
+   "rows": 1146891,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 14,
+   "hour": 14,
+   "rows": 1265292,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 15,
+   "hour": 21,
+   "rows": 1113224,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 16,
+   "hour": 4,
+   "rows": 1150249,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 17,
+   "hour": 11,
+   "rows": 1103263,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 18,
+   "hour": 18,
+   "rows": 1075162,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 19,
+   "hour": 1,
+   "rows": 1103466,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 20,
+   "hour": 8,
+   "rows": 1103544,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 21,
+   "hour": 15,
+   "rows": 1211970,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 22,
+   "hour": 22,
+   "rows": 1231794,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 23,
+   "hour": 5,
+   "rows": 1265579,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 24,
+   "hour": 12,
+   "rows": 1159287,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 25,
+   "hour": 19,
+   "rows": 1277004,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 26,
+   "hour": 2,
+   "rows": 1249845,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 27,
+   "hour": 9,
+   "rows": 1232981,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 28,
+   "hour": 16,
+   "rows": 1202052,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 29,
+   "hour": 23,
+   "rows": 1202434,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 30,
+   "hour": 6,
+   "rows": 1218273,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 31,
+   "hour": 13,
+   "rows": 1266170,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 32,
+   "hour": 20,
+   "rows": 1228988,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 33,
+   "hour": 3,
+   "rows": 1221885,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 34,
+   "hour": 10,
+   "rows": 1363495,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 35,
+   "hour": 17,
+   "rows": 1331296,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 36,
+   "hour": 0,
+   "rows": 1341722,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 37,
+   "hour": 7,
+   "rows": 1216041,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 38,
+   "hour": 14,
+   "rows": 1228450,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 39,
+   "hour": 21,
+   "rows": 1243104,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 40,
+   "hour": 4,
+   "rows": 1365089,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 41,
+   "hour": 11,
+   "rows": 1379105,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 42,
+   "hour": 18,
+   "rows": 1327149,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 43,
+   "hour": 1,
+   "rows": 1269891,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 44,
+   "hour": 8,
+   "rows": 1247786,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 45,
+   "hour": 15,
+   "rows": 1209058,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 46,
+   "hour": 22,
+   "rows": 1245282,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 47,
+   "hour": 5,
+   "rows": 1296739,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 48,
+   "hour": 12,
+   "rows": 1350896,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 49,
+   "hour": 19,
+   "rows": 1300473,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 50,
+   "hour": 2,
+   "rows": 1327124,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 51,
+   "hour": 9,
+   "rows": 1383574,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 52,
+   "hour": 16,
+   "rows": 1263012,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 53,
+   "hour": 23,
+   "rows": 1262138,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 54,
+   "hour": 6,
+   "rows": 1394448,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 55,
+   "hour": 13,
+   "rows": 1224503,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 56,
+   "hour": 20,
+   "rows": 1231564,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 57,
+   "hour": 3,
+   "rows": 1325004,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 58,
+   "hour": 10,
+   "rows": 1356950,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 59,
+   "hour": 17,
+   "rows": 1149341,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 60,
+   "hour": 0,
+   "rows": 1216646,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 61,
+   "hour": 7,
+   "rows": 1614905,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 62,
+   "hour": 14,
+   "rows": 1451054,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 63,
+   "hour": 21,
+   "rows": 1359821,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 64,
+   "hour": 4,
+   "rows": 1359598,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 65,
+   "hour": 11,
+   "rows": 1465111,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 66,
+   "hour": 18,
+   "rows": 1247991,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 67,
+   "hour": 1,
+   "rows": 1397743,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 68,
+   "hour": 8,
+   "rows": 1425721,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 69,
+   "hour": 15,
+   "rows": 1511439,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 70,
+   "hour": 22,
+   "rows": 1401384,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 71,
+   "hour": 5,
+   "rows": 1404150,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 72,
+   "hour": 12,
+   "rows": 1418138,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 73,
+   "hour": 19,
+   "rows": 1257244,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 74,
+   "hour": 2,
+   "rows": 1368032,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 75,
+   "hour": 9,
+   "rows": 1489188,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 76,
+   "hour": 16,
+   "rows": 1496544,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 77,
+   "hour": 23,
+   "rows": 1494710,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 78,
+   "hour": 6,
+   "rows": 1691343,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 79,
+   "hour": 13,
+   "rows": 1512837,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 80,
+   "hour": 20,
+   "rows": 1370531,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 81,
+   "hour": 3,
+   "rows": 1453424,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 82,
+   "hour": 10,
+   "rows": 1577528,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 83,
+   "hour": 17,
+   "rows": 1333029,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 84,
+   "hour": 0,
+   "rows": 1520342,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 85,
+   "hour": 7,
+   "rows": 1608984,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 86,
+   "hour": 14,
+   "rows": 1475734,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 87,
+   "hour": 21,
+   "rows": 1554012,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 88,
+   "hour": 4,
+   "rows": 1662656,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 89,
+   "hour": 11,
+   "rows": 1696603,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 90,
+   "hour": 18,
+   "rows": 1516273,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 91,
+   "hour": 1,
+   "rows": 1676136,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 92,
+   "hour": 8,
+   "rows": 1663195,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 93,
+   "hour": 15,
+   "rows": 1627498,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 94,
+   "hour": 22,
+   "rows": 1512994,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 95,
+   "hour": 5,
+   "rows": 1585296,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 96,
+   "hour": 12,
+   "rows": 1648790,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 97,
+   "hour": 19,
+   "rows": 1546196,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 98,
+   "hour": 2,
+   "rows": 1626895,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 99,
+   "hour": 9,
+   "rows": 1612909,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 100,
+   "hour": 16,
+   "rows": 1643593,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 101,
+   "hour": 23,
+   "rows": 1458346,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 102,
+   "hour": 6,
+   "rows": 1548688,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 103,
+   "hour": 13,
+   "rows": 1598943,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 104,
+   "hour": 20,
+   "rows": 1694406,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 105,
+   "hour": 3,
+   "rows": 1647012,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 106,
+   "hour": 10,
+   "rows": 1545637,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 107,
+   "hour": 17,
+   "rows": 1489713,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 108,
+   "hour": 0,
+   "rows": 1429019,
+   "states": [
+    "Unknown"
+   ]
+  },
+  {
+   "day": 109,
+   "hour": 7,
+   "rows": 1523228,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 110,
+   "hour": 14,
+   "rows": 1700798,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 111,
+   "hour": 21,
+   "rows": 1592524,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 112,
+   "hour": 4,
+   "rows": 1578016,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 113,
+   "hour": 11,
+   "rows": 1590759,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 114,
+   "hour": 18,
+   "rows": 1456492,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 115,
+   "hour": 1,
+   "rows": 1453744,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 116,
+   "hour": 8,
+   "rows": 1562487,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 117,
+   "hour": 15,
+   "rows": 1483043,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 118,
+   "hour": 22,
+   "rows": 1517312,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 119,
+   "hour": 5,
+   "rows": 1554866,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 120,
+   "hour": 12,
+   "rows": 1500668,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 121,
+   "hour": 19,
+   "rows": 1420563,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 122,
+   "hour": 2,
+   "rows": 1667365,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 123,
+   "hour": 9,
+   "rows": 1549653,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 124,
+   "hour": 16,
+   "rows": 1720245,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 125,
+   "hour": 23,
+   "rows": 1549754,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 126,
+   "hour": 6,
+   "rows": 1634876,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 127,
+   "hour": 13,
+   "rows": 1655736,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 128,
+   "hour": 20,
+   "rows": 1588654,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 129,
+   "hour": 3,
+   "rows": 1706093,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 130,
+   "hour": 10,
+   "rows": 1684231,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 131,
+   "hour": 17,
+   "rows": 1633569,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 132,
+   "hour": 0,
+   "rows": 1658486,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 133,
+   "hour": 7,
+   "rows": 1585983,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 134,
+   "hour": 14,
+   "rows": 1738980,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 135,
+   "hour": 21,
+   "rows": 1566510,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 136,
+   "hour": 4,
+   "rows": 1687921,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 137,
+   "hour": 11,
+   "rows": 1658895,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 138,
+   "hour": 18,
+   "rows": 1567355,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 139,
+   "hour": 1,
+   "rows": 1626455,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 140,
+   "hour": 8,
+   "rows": 1622220,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 141,
+   "hour": 15,
+   "rows": 1591872,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 142,
+   "hour": 22,
+   "rows": 1477654,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 143,
+   "hour": 5,
+   "rows": 1563377,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 144,
+   "hour": 12,
+   "rows": 1526343,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 145,
+   "hour": 19,
+   "rows": 1489126,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 146,
+   "hour": 2,
+   "rows": 1623003,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 147,
+   "hour": 9,
+   "rows": 1662620,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 148,
+   "hour": 16,
+   "rows": 1681582,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 149,
+   "hour": 23,
+   "rows": 1673218,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 150,
+   "hour": 6,
+   "rows": 1698307,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 151,
+   "hour": 13,
+   "rows": 1644977,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 152,
+   "hour": 20,
+   "rows": 1688374,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 153,
+   "hour": 3,
+   "rows": 1757852,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 154,
+   "hour": 10,
+   "rows": 1780854,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 155,
+   "hour": 17,
+   "rows": 1713877,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 156,
+   "hour": 0,
+   "rows": 1835734,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 157,
+   "hour": 7,
+   "rows": 1638121,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 158,
+   "hour": 14,
+   "rows": 1783941,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 159,
+   "hour": 21,
+   "rows": 1767925,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 160,
+   "hour": 4,
+   "rows": 1694375,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 161,
+   "hour": 11,
+   "rows": 1923161,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 162,
+   "hour": 18,
+   "rows": 1655365,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 163,
+   "hour": 1,
+   "rows": 1714189,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 164,
+   "hour": 8,
+   "rows": 1727551,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 165,
+   "hour": 15,
+   "rows": 1716627,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 166,
+   "hour": 22,
+   "rows": 1766311,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 167,
+   "hour": 5,
+   "rows": 1710420,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 168,
+   "hour": 12,
+   "rows": 1736204,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 169,
+   "hour": 19,
+   "rows": 1746181,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 170,
+   "hour": 2,
+   "rows": 1769757,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 171,
+   "hour": 9,
+   "rows": 1846946,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 172,
+   "hour": 16,
+   "rows": 1748529,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 173,
+   "hour": 23,
+   "rows": 1737189,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 174,
+   "hour": 6,
+   "rows": 1714410,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 175,
+   "hour": 13,
+   "rows": 1823411,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 176,
+   "hour": 20,
+   "rows": 1715023,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 177,
+   "hour": 3,
+   "rows": 1696041,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 178,
+   "hour": 10,
+   "rows": 1721104,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 179,
+   "hour": 17,
+   "rows": 1747151,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 180,
+   "hour": 0,
+   "rows": 1778254,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 181,
+   "hour": 7,
+   "rows": 1750192,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 182,
+   "hour": 14,
+   "rows": 1740209,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 183,
+   "hour": 21,
+   "rows": 1803509,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  },
+  {
+   "day": 184,
+   "hour": 4,
+   "rows": 1776272,
+   "states": [
+    "Standby",
+    "Unknown"
+   ]
+  }
+ ],
+ "exact_values": [
+  {
+   "day": 109,
+   "hour": 7,
+   "values": {
+    "Unknown": 1520081,
+    "Standby": 3147
+   }
+  },
+  {
+   "day": 125,
+   "hour": 23,
+   "values": {
+    "Unknown": 1548182,
+    "Standby": 1572
+   }
+  },
+  {
+   "day": 141,
+   "hour": 15,
+   "values": {
+    "Unknown": 1589227,
+    "Standby": 2645
+   }
+  },
+  {
+   "day": 157,
+   "hour": 7,
+   "values": {
+    "Unknown": 1631512,
+    "Standby": 6609
+   }
+  },
+  {
+   "day": 173,
+   "hour": 23,
+   "values": {
+    "Unknown": 1730663,
+    "Standby": 6526
+   }
+  },
+  {
+   "day": 184,
+   "hour": 4,
+   "values": {
+    "Unknown": 1751801,
+    "Standby": 24471
+   }
+  }
+ ],
+ "exact_values_mb": 1.15
+}
