@@ -51,9 +51,9 @@ blocks["earth"] = (
     f"it is {sub('without both user and those days'):.3f}. The user's recent failure rate alone scores "
     f"{b['subsets']['all test jobs']['user failure rate']['roc_auc']:.3f} on the full test set.")
 blocks["rejected"] = (
-    f"**Alibaba ASI GPU trace v2026.** The schema lists `Failed` and `Succeeded` pod states, but the released files do not use them. "
+    f"**Alibaba ASI GPU trace v2026.** The schema lists `Failed` and `Succeeded` pod states, but we found neither in the hours we read. "
     f"All {AUDIT['rows']:,} GPU-pod rows of day 0 are `Unknown`. One sampled hour from each of the {CHECK['days']} days "
-    f"({CHECK['rows_covered']:,} rows) never contains `Failed`; {sum(v for k, v in CHECK['summary'].items() if 'Standby' in k)} of those days "
+    f"({CHECK['rows_covered']:,} rows) never contains `Failed`, judging by the minimum and maximum state stored in each file; {sum(v for k, v in CHECK['summary'].items() if 'Standby' in k)} of those days "
     f"also have `Standby`, which is a capacity status, not an outcome. {AUDIT['pods_vanished_without_terminal_state'] / AUDIT['pods']:.0%} of day-0 "
     f"pods disappear with no recorded reason, and guessing that they failed would invent labels.")
 path = Path("README.md")

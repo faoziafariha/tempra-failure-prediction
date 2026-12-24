@@ -117,7 +117,7 @@ No trace data is redistributed here. Generated arrays appear only in unit tests 
 ### Data we rejected and why
 
 <!-- rejected -->
-**Alibaba ASI GPU trace v2026.** The schema lists `Failed` and `Succeeded` pod states, but the released files do not use them. All 2,259,971 GPU-pod rows of day 0 are `Unknown`. One sampled hour from each of the 185 days (273,421,572 rows) never contains `Failed`; 76 of those days also have `Standby`, which is a capacity status, not an outcome. 78% of day-0 pods disappear with no recorded reason, and guessing that they failed would invent labels.
+**Alibaba ASI GPU trace v2026.** The schema lists `Failed` and `Succeeded` pod states, but we found neither in the hours we read. All 2,259,971 GPU-pod rows of day 0 are `Unknown`. One sampled hour from each of the 185 days (273,421,572 rows) never contains `Failed`, judging by the minimum and maximum state stored in each file; 76 of those days also have `Standby`, which is a capacity status, not an outcome. 78% of day-0 pods disappear with no recorded reason, and guessing that they failed would invent labels.
 <!-- /rejected -->
 
 The loader was removed. The audit and check are in [docs/asi-day0-audit.json](docs/asi-day0-audit.json) and [docs/asi-state-check.json](docs/asi-state-check.json); the code that produced them is in commits `834a37d` and `9a85f3b`.
