@@ -21,7 +21,9 @@ import pandas as pd
 URL = ("https://tre-clusterdata.oss-cn-hangzhou.aliyuncs.com/cluster-trace-gpu-v2026/data/"
        "asi_opensource_pod_hourly.zip")
 COLUMNS = ["pod_id", "workload_id", "cluster_id", "state_public", "job_type_public", "gpu_spec_public",
-           "priority_class", "gpu_request", "avg_gpu_sm_util", "avg_cpu_request_util"]
+           "priority_class", "gpu_request", "avg_gpu_sm_util", "avg_cpu_request_util",
+           "used_gpu_hours", "ready_status"]
+TERMINAL = ["Failed", "Succeeded"]
 
 
 class RangeFile(io.RawIOBase):
@@ -88,14 +90,42 @@ def load(folder):
 
 
 def audit(rows):
-    pods = rows.sort_values("t").groupby("pod_id").agg(last=("state_public", "last"), hours=("t", "nunique"),
-                                                       cluster=("cluster_id", "first"))
-    return dict(rows=len(rows), pods=len(pods), hours_covered=int(rows.t.nunique()),
-                last_state=pods["last"].value_counts().to_dict(),
-                pods_seen_8h_or_more=int((pods.hours >= 8).sum()),
-                failed_pods_seen_8h_or_more=int(((pods.hours >= 8) & (pods["last"] == "Failed")).sum()),
-                clusters=[dict(cluster=c, pods=len(g), failed=int((g["last"] == "Failed").sum()))
-                          for c, g in sorted(pods.groupby("cluster"), key=lambda item: -len(item[1]))])
+    """Describe states, lifetimes and gaps. `observed_hours` is a lower bound for pods that touch
+    either edge of the downloaded period (first seen in its first hour or last seen in its last)."""
+    rows = rows.sort_values("t", kind="stable")
+    start, end = int(rows.t.min()), int(rows.t.max())
+    pods = rows.groupby("pod_id").agg(
+        final=("state_public", "last"), first=("t", "min"), last=("t", "max"), hours=("t", "nunique"),
+        cluster=("cluster_id", "first"), job=("job_type_public", "first"), gpu_hours=("used_gpu_hours", "sum"))
+    failed_at = rows[rows.state_public == "Failed"].groupby("pod_id").t.min()
+    later = rows[rows.t > rows.pod_id.map(failed_at)]
+    pods["failed"], pods["ended"] = pods.final == "Failed", pods["last"] < end
+    pods["vanished"] = pods.ended & ~pods.final.isin(TERMINAL)
+    pods["complete"] = pods.ended & (pods["first"] > start)
+    quantiles = lambda x: {f"p{int(q * 100)}": float(x.quantile(q)) for q in (.1, .5, .9, .99)} if len(x) else None
+
+    def table(by):
+        return [dict({by: name}, pods=len(g), failed=int(g.failed.sum()), vanished=int(g.vanished.sum()),
+                     complete=int(g.complete.sum()), gpu_hours=float(g.gpu_hours.sum()),
+                     observed_hours=quantiles(g.hours))
+                for name, g in sorted(pods.groupby(by), key=lambda item: -len(item[1]))]
+
+    return dict(
+        rows=len(rows), pods=len(pods), first_hour=start, last_hour=end, hours_covered=int(rows.t.nunique()),
+        clusters=pods.cluster.nunique(), row_states=rows.state_public.value_counts().to_dict(),
+        final_states=pods.final.value_counts().to_dict(),
+        pods_ever_failed=len(failed_at),
+        pods_failed_then_other_state=int(later[later.state_public != "Failed"].pod_id.nunique()),
+        pods_ended_before_last_hour=int(pods.ended.sum()), pods_vanished_without_terminal_state=int(pods.vanished.sum()),
+        pods_cut_at_start=int((pods["first"] == start).sum()), pods_cut_at_end=int((~pods.ended).sum()),
+        pods_seen_every_hour=int((pods.hours == rows.t.nunique()).sum()), pods_fully_observed=int(pods.complete.sum()),
+        pods_with_gaps=int((pods["last"] - pods["first"] + 1 != pods.hours).sum()),
+        observed_hours=quantiles(pods.hours), observed_hours_fully_observed=quantiles(pods.hours[pods.complete]),
+        pods_seen_8h_or_more=int((pods.hours >= 8).sum()),
+        failed_pods_seen_8h_or_more=int(((pods.hours >= 8) & pods.failed).sum()),
+        missing_share={c: float(v) for c, v in rows.isna().mean().items()},
+        ready_status={str(k): int(v) for k, v in rows.ready_status.value_counts(dropna=False).items()},
+        by_cluster=table("cluster"), by_job_type=table("job"))
 
 
 def windows(rows, steps=8, horizon=6, stride=6):
@@ -105,11 +135,14 @@ def windows(rows, steps=8, horizon=6, stride=6):
     terminal state. Windows need `steps` consecutive Running hours, so short jobs are not covered.
     Resources are (GPU SM utilisation, CPU utilisation of request).
     """
+    if not rows.state_public.eq("Running").any() or not rows.state_public.isin(TERMINAL).any():
+        raise ValueError("No usable labels: state_public needs Running and Failed/Succeeded rows, found "
+                         f"{rows.state_public.value_counts().to_dict()}. Run the audit.")
     end = int(rows.t.max())
     for pod, g in rows.sort_values("t").groupby("pod_id", sort=False):
         g = g.drop_duplicates("t", keep="last")
         t, state = g.t.to_numpy(), g.state_public.to_numpy()
-        terminal = np.flatnonzero(np.isin(state, ["Failed", "Succeeded"]))
+        terminal = np.flatnonzero(np.isin(state, TERMINAL))
         stop = int(t[terminal[0]]) if len(terminal) else None
         outcome = state[terminal[0]] if len(terminal) else None
         values = g[["avg_gpu_sm_util", "avg_cpu_request_util"]].to_numpy(float)
@@ -147,6 +180,7 @@ def main(argv=None):
     f.add_argument("--url", default=URL)
     a = sub.add_parser("audit")
     a.add_argument("--input", default="data/asi")
+    a.add_argument("--output", help="also write the audit to this JSON file")
     w = sub.add_parser("windows")
     w.add_argument("--input", default="data/asi")
     w.add_argument("--output", default="data/windows.jsonl")
@@ -156,7 +190,10 @@ def main(argv=None):
     if args.command == "fetch":
         fetch(args.url, args.days, args.output, args.job_types)
     elif args.command == "audit":
-        print(json.dumps(audit(load(args.input)), indent=2))
+        report = json.dumps(audit(load(args.input)), indent=2)
+        print(report)
+        if args.output:
+            Path(args.output).write_text(report + "\n", encoding="utf-8")
     else:
         count = positive = 0
         with open(args.output, "w", encoding="utf-8") as out:

@@ -46,7 +46,7 @@ def test_federated_moments_equal_pooled():
 def pod(name, states, start=0):
     return [dict(pod_id=name, workload_id=None, cluster_id="c", state_public=s, job_type_public="training",
                  gpu_spec_public="g", priority_class="HP", gpu_request=1., avg_gpu_sm_util=.5,
-                 avg_cpu_request_util=.2, t=start + i) for i, s in enumerate(states)]
+                 avg_cpu_request_util=.2, used_gpu_hours=1., ready_status=True, t=start + i) for i, s in enumerate(states)]
 
 
 def test_windows_labels():
@@ -56,6 +56,23 @@ def test_windows_labels():
     by = lambda n: [w["label"] for w in out if w["group"] == f"c:{n}"]
     assert by("fail") == [1] and by("done") == [0] and by("gone") == []
     assert by("ok") == [0, 0, 0] and all(w["cutoff"] + 6 <= 29 for w in out)
+
+
+def test_windows_refuse_trace_without_state_labels():
+    """Real day 0 has state_public == "Unknown" everywhere; that must not become zero or negative windows."""
+    with pytest.raises(ValueError, match="No usable labels"):
+        list(asi.windows(pd.DataFrame(pod("p", ["Unknown"] * 24))))
+
+
+def test_audit_separates_failures_recoveries_and_vanished_pods():
+    rows = pd.DataFrame(pod("fails", ["Running"] * 3 + ["Failed"], 1) + pod("recovers", ["Failed", "Running"], 2)
+                        + pod("vanishes", ["Unknown"] * 2) + pod("stays", ["Running"] * 10))
+    out = asi.audit(rows.sample(frac=1, random_state=0))
+    assert out["final_states"] == {"Running": 2, "Failed": 1, "Unknown": 1}
+    assert out["pods_ever_failed"] == 2 and out["pods_failed_then_other_state"] == 1
+    assert out["pods_vanished_without_terminal_state"] == 2           # "recovers" and "vanishes"
+    assert out["pods_cut_at_start"] == 2 and out["pods_cut_at_end"] == 1 and out["pods_fully_observed"] == 2
+    assert out["by_cluster"][0]["failed"] == 1 and out["missing_share"]["workload_id"] == 1
 
 
 @pytest.fixture

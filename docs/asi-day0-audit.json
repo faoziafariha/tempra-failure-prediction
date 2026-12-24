@@ -1,0 +1,299 @@
+{
+  "rows": 2259971,
+  "pods": 400380,
+  "first_hour": 0,
+  "last_hour": 23,
+  "hours_covered": 24,
+  "clusters": 11,
+  "row_states": {
+    "Unknown": 2259971
+  },
+  "final_states": {
+    "Unknown": 400380
+  },
+  "pods_ever_failed": 0,
+  "pods_failed_then_other_state": 0,
+  "pods_ended_before_last_hour": 312927,
+  "pods_vanished_without_terminal_state": 312927,
+  "pods_cut_at_start": 88167,
+  "pods_cut_at_end": 87453,
+  "pods_seen_every_hour": 58344,
+  "pods_fully_observed": 283234,
+  "pods_with_gaps": 1311,
+  "observed_hours": {
+    "p10": 1.0,
+    "p50": 2.0,
+    "p90": 24.0,
+    "p99": 24.0
+  },
+  "observed_hours_fully_observed": {
+    "p10": 1.0,
+    "p50": 1.0,
+    "p90": 4.0,
+    "p99": 9.0
+  },
+  "pods_seen_8h_or_more": 78334,
+  "failed_pods_seen_8h_or_more": 0,
+  "missing_share": {
+    "pod_id": 0.0,
+    "workload_id": 0.5857008784625998,
+    "cluster_id": 0.0,
+    "state_public": 0.0,
+    "job_type_public": 0.0,
+    "gpu_spec_public": 0.0,
+    "priority_class": 0.0,
+    "gpu_request": 0.0,
+    "avg_gpu_sm_util": 0.22943082012999283,
+    "avg_cpu_request_util": 0.033249984181212944,
+    "used_gpu_hours": 0.0,
+    "ready_status": 0.005455379737173619,
+    "t": 0.0
+  },
+  "ready_status": {
+    "True": 1823213,
+    "False": 424429,
+    "None": 12329
+  },
+  "by_cluster": [
+    {
+      "cluster": "6d5f55ee85c1bb785b2cba94ef7545b3",
+      "pods": 117134,
+      "failed": 0,
+      "vanished": 97673,
+      "complete": 89255,
+      "gpu_hours": 595097.3805555555,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 21.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "2f9611355f71fe804da2606899ddfb36",
+      "pods": 76683,
+      "failed": 0,
+      "vanished": 67518,
+      "complete": 62942,
+      "gpu_hours": 276153.76,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 7.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "1f28e063c4e5e1bc48ff55269617dd2f",
+      "pods": 54596,
+      "failed": 0,
+      "vanished": 42783,
+      "complete": 38700,
+      "gpu_hours": 438155.78466666664,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "9089d80baea5f56a3c169801052daa1f",
+      "pods": 33529,
+      "failed": 0,
+      "vanished": 25669,
+      "complete": 20707,
+      "gpu_hours": 207224.38055555554,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 4.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "4d6f06d02df4e9de96966a73d9e8a4dd",
+      "pods": 26938,
+      "failed": 0,
+      "vanished": 16454,
+      "complete": 15122,
+      "gpu_hours": 222135.7188888889,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "70870b9abdf0a944615e4987e21869b3",
+      "pods": 26126,
+      "failed": 0,
+      "vanished": 20024,
+      "complete": 17845,
+      "gpu_hours": 173438.4011111111,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "87532e3737169e035fad3c9f3ab7f85e",
+      "pods": 24450,
+      "failed": 0,
+      "vanished": 14784,
+      "complete": 13266,
+      "gpu_hours": 150859.38383333333,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "27dc4b08122b037562bbd50b17eaf138",
+      "pods": 19335,
+      "failed": 0,
+      "vanished": 14948,
+      "complete": 14720,
+      "gpu_hours": 159875.18333333332,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 8.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "da8d7fb8796ea962e14eef38624d8059",
+      "pods": 14164,
+      "failed": 0,
+      "vanished": 9081,
+      "complete": 6919,
+      "gpu_hours": 113392.96777777778,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 4.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "3f39b4b673832cdb370477e6042ec0a7",
+      "pods": 7418,
+      "failed": 0,
+      "vanished": 3989,
+      "complete": 3754,
+      "gpu_hours": 74016.42311111111,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 5.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "cluster": "65e98ec7f2bfa90f7c61d24d0d143aaa",
+      "pods": 7,
+      "failed": 0,
+      "vanished": 4,
+      "complete": 4,
+      "gpu_hours": 601.9555555555555,
+      "observed_hours": {
+        "p10": 3.0,
+        "p50": 5.0,
+        "p90": 14.400000000000006,
+        "p99": 23.039999999999992
+      }
+    }
+  ],
+  "by_job_type": [
+    {
+      "job": "offline_inference",
+      "pods": 285769,
+      "failed": 0,
+      "vanished": 272204,
+      "complete": 250377,
+      "gpu_hours": 527523.9583333333,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 5.0,
+        "p99": 19.0
+      }
+    },
+    {
+      "job": "online_inference",
+      "pods": 80065,
+      "failed": 0,
+      "vanished": 23061,
+      "complete": 18077,
+      "gpu_hours": 1303372.5820555557,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 24.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "job": "training",
+      "pods": 20277,
+      "failed": 0,
+      "vanished": 16932,
+      "complete": 14592,
+      "gpu_hours": 486413.0805555555,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 2.0,
+        "p90": 13.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "job": "unknown",
+      "pods": 12660,
+      "failed": 0,
+      "vanished": 429,
+      "complete": 30,
+      "gpu_hours": 10522.74188888889,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 1.0,
+        "p99": 4.0
+      }
+    },
+    {
+      "job": "dev",
+      "pods": 1546,
+      "failed": 0,
+      "vanished": 240,
+      "complete": 97,
+      "gpu_hours": 83080.72099999999,
+      "observed_hours": {
+        "p10": 7.0,
+        "p50": 24.0,
+        "p90": 24.0,
+        "p99": 24.0
+      }
+    },
+    {
+      "job": "other",
+      "pods": 63,
+      "failed": 0,
+      "vanished": 61,
+      "complete": 61,
+      "gpu_hours": 38.25555555555556,
+      "observed_hours": {
+        "p10": 1.0,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p99": 4.52000000000001
+      }
+    }
+  ]
+}
