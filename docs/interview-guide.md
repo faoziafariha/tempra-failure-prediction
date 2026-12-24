@@ -1,17 +1,40 @@
 # Interview guide
 
-**60 seconds:** "I predict, when a GPU job is submitted, whether it will fail, on six real clusters from two organisations. The main lesson is about measurement: if you review the top 10% of jobs, a good classifier misses the expensive failures, but if every model may flag the same share of GPU-hours, it beats a model trained on cost on four of the six clusters. A simple rule, the user's recent failure rate, does about as well on cost. My next step is federated training: can five clusters help a sixth without sharing logs?"
+**60 seconds:** "I predict, when a GPU job is submitted, whether it will fail, on six real clusters from two organisations. The main lesson is about measurement: the best model depends on how you count the review budget. Count jobs, and a model trained on cost wins. Count GPU-hours, and it loses to a plain classifier. Then I asked whether clusters can learn together without sharing logs. A shared model clearly finds more failures than a simple rule, but the gain in GPU-hours caught is only a few points."
 
-Say "I" only for work you have reviewed and can explain.
+Say "I" only for work you have reviewed and can explain. The numbers:
 
-**Why not report accuracy?** 77% of Seren test jobs do not fail, so always predicting "no failure" scores 77%.
+<!-- headline -->
+If an operator can review **10% of jobs**, a model trained on cost catches 68% of failed GPU-hours and a plain failure classifier 11%. If they can review jobs worth **25% of GPU-hours**, the order flips: the classifier catches 55% and the cost model 23%, about what random picks would. The user's recent failure rate, with no model at all, catches 51%.
+<!-- /headline -->
+
+<!-- answer -->
+- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it.
+- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain.
+- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is 0.696 with FedAvg, 0.696 pooled and 0.703 local. In GPU-hours caught, FedAvg minus local is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network. FedProx does not help.
+- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs 0.026 AP even when nobody attacks.
+<!-- /answer -->
+
+**Why does the winner flip?** The cost model puts the largest jobs first. That is good when you count jobs, but a few of them use up a GPU-hour budget, and many of them succeed.
+
+**Did the budget rule cause the cost model's zero on Seren?** No.
+
+<!-- rule-check -->
+The job that crosses the 25% limit is counted in part. Stopping there or skipping it does not rescue the cost model on Seren: 0.2% in part, 0.2% if we stop, 0.3% if we skip.
+<!-- /rule-check -->
+
+**Is a failed GPU-hour a wasted one?** Not always. Checkpointed work survives, and the trace does not record it.
 
 **How do you avoid leakage?** A past job enters a history feature only after it ends. Splits are chronological, and jobs still running at a boundary are dropped. Tests check both.
 
-**Does federated learning help?** It nearly matches pooled data. It does not clearly beat local training here, and two clients is a small study.
+**Does federated learning help?** It matches pooled data, but does not clearly beat a cluster's own model on average precision. The value is for a cluster with little history.
 
-**Didn't the cost model solve it?** No. It mostly finds large jobs. Given the same GPU-hour budget, it catches clearly fewer failed GPU-hours than the plain classifier on four of six clusters.
+**Why did label flipping do so little?** The loss was below the threshold set in the plan. One of six equally weighted clients was lying, so the other five outweigh it. Scaling the update by six removes that protection.
 
-**Why is the neural network needed?** For accuracy, it is not: TEMPRA does not reliably beat LightGBM given the same history, so it was dropped. A small network is needed only for federated averaging.
+**Why does Krum cost accuracy with no attacker?** It keeps one cluster's update and throws away the other five. My explanation is that the clusters differ, so one update is not enough; I did not test that.
 
-**Is a failed GPU-hour a wasted one?** Not always. Checkpointed work survives, and the trace does not record it.
+**Why call phase 3 exploratory?** I had already seen the test sets. The plan was fixed in advance, but only new data could confirm the results.
+
+**What went wrong?** The learning curve first counted days from each cluster's first submitted job. Helios starts with a few long jobs from before regular logging, so its early windows were empty. I moved the clock to the first finished job before looking at any phase 3 score, and report both.
+
+**What is new here?** The measurement on real clusters, not the methods. Fixed-effort ranking comes from software defect prediction. See `docs/related-work.md`.

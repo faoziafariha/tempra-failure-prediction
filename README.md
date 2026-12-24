@@ -1,19 +1,35 @@
 # TEMPRA
 
-**Can GPU clusters predict, at submission time, the job failures that cost the most GPU-hours? A benchmark on six real clusters.**
+**The review budget changes which model looks best.** Six real GPU clusters, 2 million jobs, and one question: can clusters jointly predict the failures that cost the most GPU-hours, without sharing their logs?
 
-> Status: phase 3 is running. It is **exploratory**: the test sets had already been viewed in phase 2, so its results can suggest conclusions but not confirm them. The plan was committed before any phase 3 run: [docs/phase3-plan.md](docs/phase3-plan.md).
+<!-- headline -->
+If an operator can review **10% of jobs**, a model trained on cost catches 68% of failed GPU-hours and a plain failure classifier 11%. If they can review jobs worth **25% of GPU-hours**, the order flips: the classifier catches 55% and the cost model 23%, about what random picks would. The user's recent failure rate, with no model at all, catches 51%.
+<!-- /headline -->
 
-## Main findings so far
+![Share of failed GPU-hours caught against the review budget, counted in jobs and in GPU-hours](docs/budget-figure.svg)
 
-1. **How you count changes the answer.** If an operator reviews the top 10% of *jobs*, a failure classifier flags mostly small jobs and misses the expensive failures. If every model may flag the same 25% of *GPU-hours*, that classifier catches clearly more failed GPU-hours than a model trained on cost on Seren, Earth, Saturn and Venus. On Uranus its lead is not clear, and Kalos is too noisy to compare. The price is workload: it flags far more jobs to use up the same budget.
-2. **A simple rule is hard to beat on cost.** Ranking jobs by the user's recent failure rate catches about as many failed GPU-hours as LightGBM. LightGBM is better at finding failures in general (average precision), but its lead on costly ones is clear only on Venus.
-3. **A model trained on the other five clusters works about as well as one trained on the cluster's own data.** The four Helios clusters share many users, so this is weaker evidence than six independent sites would give.
-4. **The TEMPRA sequence model did not earn its place.** LightGBM with a summary of the same job history does about as well.
+<!-- headline-note -->
+Averages over five clusters; Kalos is left out because ten jobs hold 98% of its failed GPU-hours. At the 25% budget the classifier's lead over the cost model is clear on Seren, Earth, Saturn and Venus, and not on Uranus.
+<!-- /headline-note -->
 
 "Failed GPU-hours" means GPU time used by jobs that ended in failure. It is an upper bound on waste, because the traces do not record checkpoints.
 
-### Share of failed GPU-hours caught when flagging 25% of all GPU-hours
+## Can clusters do this together?
+
+Partly. Shared models clearly find more failures than a simple rule. The gain in failed GPU-hours caught is a few points on average, and clear only for logistic regression.
+
+<!-- answer -->
+- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it.
+- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain.
+- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is 0.696 with FedAvg, 0.696 pooled and 0.703 local. In GPU-hours caught, FedAvg minus local is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network. FedProx does not help.
+- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs 0.026 AP even when nobody attacks.
+<!-- /answer -->
+
+> **Phase 3 (transfer, federated training, attacks) is exploratory.** The test sets had already been viewed in phase 2, so it can suggest conclusions but not confirm them. The plan and success criteria were committed before any run, with one later change recorded there: [docs/phase3-plan.md](docs/phase3-plan.md).
+
+## Results
+
+### Failed GPU-hours caught when flagging 25% of all GPU-hours
 
 Random flagging catches about 25%. Models are trained on the cluster's own data. Brackets: 95% intervals from resampling whole days.
 
@@ -29,6 +45,10 @@ Random flagging catches about 25%. Models are trained on the cluster's own data.
 <!-- /cost -->
 
 \* Kalos: ten jobs hold almost all failed GPU-hours, so draw no cost conclusions from it.
+
+<!-- rule-check -->
+The job that crosses the 25% limit is counted in part. Stopping there or skipping it does not rescue the cost model on Seren: 0.2% in part, 0.2% if we stop, 0.3% if we skip.
+<!-- /rule-check -->
 
 This equal-budget measure was added after the first test scores for Venus, Kalos and Uranus had been seen. It is applied to every model alike, and no model or setting was changed because of it.
 
@@ -47,54 +67,133 @@ Share of failed GPU-hours caught / share of all GPU-hours flagged.
 | Venus | 23% / 2% | 35% / 33% | 58% / 35% |
 <!-- /top10 -->
 
-### Average precision by training data (LightGBM, mean of three seeds)
+The cost model catches more here mainly because it flags the largest jobs, which use up most of the GPU-hours.
 
-<!-- training -->
-| Cluster | User's rate | Own data | All six | Other five | Other five minus own (95% interval) |
+### Transfer to a new organisation
+
+LightGBM trained on Helios and tested on Acme, or the reverse. "Later data" marks tests where 2023 jobs predict 2020 jobs. Average precision, with 95% intervals:
+
+<!-- transfer -->
+| Test cluster | User's rate | Transferred | Own model | Transferred minus user's rate | Transferred minus own |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Seren | 0.673 | 0.732 | 0.734 | 0.726 | -0.006 (-0.018 to +0.012) |
-| Kalos* | 0.794 | 0.850 | 0.878 | 0.876 | +0.026 (-0.021 to +0.119) |
-| Earth | 0.948 | 0.962 | 0.963 | 0.962 | +0.001 (-0.001 to +0.014) |
-| Saturn | 0.406 | 0.520 | 0.513 | 0.510 | -0.010 (-0.023 to -0.001) |
-| Uranus | 0.365 | 0.476 | 0.487 | 0.482 | +0.006 (-0.026 to +0.035) |
-| Venus | 0.519 | 0.628 | 0.636 | 0.635 | +0.008 (-0.014 to +0.028) |
-<!-- /training -->
+| Seren | 0.673 | 0.722 | 0.732 | +0.049 (+0.032 to +0.064) | -0.010 (-0.021 to +0.007) |
+| Kalos* | 0.794 | 0.864 | 0.850 | +0.070 (+0.032 to +0.226) | +0.014 (-0.039 to +0.129) |
+| Earth (later data) | 0.948 | 0.956 | 0.962 | +0.008 (+0.002 to +0.058) | -0.006 (-0.033 to -0.001) |
+| Saturn (later data) | 0.406 | 0.491 | 0.520 | +0.085 (+0.067 to +0.097) | -0.029 (-0.042 to -0.016) |
+| Uranus (later data) | 0.365 | 0.469 | 0.476 | +0.104 (+0.082 to +0.120) | -0.007 (-0.037 to +0.018) |
+| Venus (later data) | 0.519 | 0.617 | 0.628 | +0.098 (+0.075 to +0.118) | -0.011 (-0.035 to +0.013) |
+<!-- /transfer -->
 
-### Average precision within job-size groups (LightGBM, own data; failure rate in brackets)
+Failed GPU-hours caught at the 25% budget. No single cluster shows a clear gain with LightGBM:
 
-<!-- size -->
-| Cluster | 1 GPU | 2-7 GPUs | 8+ GPUs | 8+ GPUs: share of failed GPU-hours |
+<!-- transfer-cost -->
+| Test cluster | User's rate | Transferred | Own model | Transferred minus user's rate, points |
 | --- | ---: | ---: | ---: | ---: |
-| Seren | 0.744 (0.200) | 0.787 (0.339) | 0.592 (0.275) | 96% |
-| Kalos* | 0.844 (0.360) | no jobs | 0.896 (0.315) | 100% |
-| Earth | 0.982 (0.203) | 0.491 (0.276) | 0.582 (0.239) | 51% |
-| Saturn | 0.538 (0.090) | 0.491 (0.211) | 0.492 (0.106) | 73% |
-| Uranus | 0.423 (0.132) | 0.622 (0.278) | 0.476 (0.152) | 91% |
-| Venus | 0.605 (0.199) | 0.587 (0.205) | 0.698 (0.189) | 71% |
-<!-- /size -->
+| Seren | 67% | 71% | 64% | +4 (-7 to +16) |
+| Kalos* | 46% | 38% | 46% | -8 (-80 to +85) |
+| Earth (later data) | 40% | 49% | 52% | +9 (-12 to +28) |
+| Saturn (later data) | 41% | 39% | 42% | -2 (-10 to +8) |
+| Uranus (later data) | 53% | 57% | 51% | +4 (-7 to +15) |
+| Venus (later data) | 56% | 60% | 65% | +4 (-4 to +13) |
+<!-- /transfer-cost -->
 
-### TEMPRA minus LightGBM with the same history (average precision, 95% interval)
+Averaged over clusters (Kalos left out of the cost columns). This average was added to the report after the per-cluster results were seen:
 
-<!-- tempra -->
-| Cluster | Own data | All six | Other five |
-| --- | ---: | ---: | ---: |
-| Seren | -0.004 (-0.018 to +0.019) | +0.003 (-0.015 to +0.011) | +0.018 (-0.000 to +0.029) |
-| Kalos* | -0.009 (-0.061 to +0.003) | -0.008 (-0.014 to -0.002) | -0.016 (-0.027 to -0.011) |
-| Earth | +0.000 (-0.012 to +0.003) | -0.001 (-0.013 to -0.000) | -0.001 (-0.018 to -0.000) |
-| Saturn | -0.004 (-0.010 to +0.003) | -0.014 (-0.020 to -0.006) | -0.011 (-0.025 to +0.002) |
-| Uranus | +0.017 (+0.005 to +0.026) | -0.004 (-0.013 to +0.002) | +0.019 (+0.007 to +0.028) |
-| Venus | -0.022 (-0.052 to -0.000) | -0.012 (-0.020 to -0.006) | -0.010 (-0.020 to -0.003) |
-<!-- /tempra -->
+<!-- transfer-mean -->
+| Model | AP minus user's rate | AP minus own model | Cost at 25% minus user's rate, points | Cost at 25% minus own model, points |
+| --- | ---: | ---: | ---: | ---: |
+| LightGBM | +0.069 (+0.059 to +0.094) | -0.008 (-0.021 to +0.012) | +4 (-2 to +10) | +0 (-2 to +4) |
+| Logistic regression | +0.041 (+0.030 to +0.063) | -0.001 (-0.018 to +0.011) | +7 (+2 to +11) | +3 (+0 to +6) |
+<!-- /transfer-mean -->
 
-TEMPRA reads each user's last 20 finished jobs as a sequence. Wins and losses are small and depend on the cluster, so it is dropped from later phases. The code stays so the comparison can be repeated.
+How many days of its own data does a new cluster need to match the transferred model on average precision (within 0.01, and for every longer window)?
 
-### Earth's very high score
+<!-- days -->
+| Test cluster | Transferred | 1 day | 3 days | 7 days | 14 days | 30 days | Days to match | Days to match, logistic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Seren | 0.722 | 0.208 | 0.357 | 0.362 | 0.447 | 0.545 | more than 30 | more than 30 |
+| Kalos* | 0.864 | 0.349 | 0.349 | 0.522 | 0.760 | 0.829 | more than 30 | 30 |
+| Earth (later data) | 0.956 | 0.846 | 0.861 | 0.900 | 0.949 | 0.806 | more than 30 | more than 30 |
+| Saturn (later data) | 0.491 | 0.456 | 0.452 | 0.484 | 0.498 | 0.501 | 7 | 1 |
+| Uranus (later data) | 0.469 | 0.373 | 0.387 | 0.409 | 0.470 | 0.467 | 14 | 1 |
+| Venus (later data) | 0.617 | 0.473 | 0.531 | 0.530 | 0.579 | 0.581 | more than 30 | more than 30 |
+<!-- /days -->
 
-<!-- earth -->
-LightGBM's ROC-AUC of 0.986 on Earth comes mostly from one burst. One user submitted 73% of the test jobs, and one day holds 62% of the test failures (99% of them from that user). Without that user and that day and the day before, it is 0.832. The user's recent failure rate alone scores 0.981 on the full test set.
-<!-- /earth -->
+The same curve in GPU-hours caught is flatter and noisier: on some clusters a few days are enough. See [docs/more-results.md](docs/more-results.md).
 
-All values, including logistic regression, ROC-AUC and every interval, are in [docs/cluster-results.json](docs/cluster-results.json). `scripts/readme_tables.py` writes these tables from that file.
+### Federated training
+
+Mean average precision / failed GPU-hours caught at the 25% budget. LightGBM cannot be averaged, so it is a reference trained on pooled data.
+
+<!-- federated -->
+| Training clusters | Model | Local | Pooled | FedAvg | FedProx | LightGBM | User's rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All six clusters | Logistic regression | 0.663 / 56% | 0.660 / 58% | 0.660 / 58% | 0.660 / 58% | 0.702 / 54% | 0.617 / 51% |
+| All six clusters | MLP | 0.703 / 55% | 0.696 / 56% | 0.696 / 57% | 0.696 / 57% | 0.702 / 54% | 0.617 / 51% |
+| Helios to Acme | Logistic regression | 0.790 / 67% | 0.757 / 73% | 0.756 / 75% | 0.756 / 74% | 0.793 / 71% | 0.734 / 67% |
+| Helios to Acme | MLP | 0.818 / 73% | 0.786 / 74% | 0.785 / 76% | 0.788 / 78% | 0.793 / 71% | 0.734 / 67% |
+| Acme to Helios (2 clients, later data) | Logistic regression | 0.599 / 53% | 0.609 / 52% | 0.616 / 53% | 0.616 / 53% | 0.633 / 51% | 0.559 / 47% |
+| Acme to Helios (2 clients, later data) | MLP | 0.645 / 51% | 0.636 / 51% | 0.635 / 51% | 0.635 / 51% | 0.633 / 51% | 0.559 / 47% |
+<!-- /federated -->
+
+<!-- federated-diff -->
+| Training clusters | Model | FedAvg minus local, AP | FedAvg minus pooled, AP | FedAvg minus local, cost points | FedProx minus FedAvg, AP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All six clusters | Logistic regression | -0.003 (-0.014 to +0.007) | +0.000 (-0.001 to +0.004) | +3 (+1 to +5) | +0.000 (-0.000 to +0.000) |
+| All six clusters | MLP | -0.007 (-0.011 to +0.003) | +0.000 (-0.001 to +0.002) | +2 (-0 to +4) | +0.000 (-0.000 to +0.001) |
+| Helios to Acme | Logistic regression | -0.034 (-0.059 to -0.013) | -0.000 (-0.005 to +0.005) | +8 (+3 to +13) | +0.000 (-0.000 to +0.000) |
+| Helios to Acme | MLP | -0.033 (-0.043 to -0.001) | -0.001 (-0.005 to +0.003) | +3 (-1 to +9) | +0.003 (+0.001 to +0.005) |
+| Acme to Helios (2 clients, later data) | Logistic regression | +0.017 (-0.000 to +0.028) | +0.007 (+0.004 to +0.012) | +0 (-2 to +4) | -0.000 (-0.000 to -0.000) |
+| Acme to Helios (2 clients, later data) | MLP | -0.010 (-0.020 to +0.001) | -0.001 (-0.004 to +0.002) | -0 (-3 to +4) | -0.000 (-0.001 to +0.001) |
+<!-- /federated-diff -->
+
+### One malicious cluster
+
+Change in average precision on the five honest clusters, against a plain average with no attacker. Each cluster takes a turn as the attacker.
+
+<!-- attacks -->
+| Model | Aggregation | Nobody attacks | Label flipping | Scaled update | Costly-failure flipping |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Logistic regression | Plain mean (no defence) | 0 (reference) | -0.005 (-0.011 to -0.003) | -0.490 (-0.514 to -0.428) | -0.001 (-0.003 to +0.000) |
+| Logistic regression | Median | -0.003 (-0.005 to -0.001) | -0.005 (-0.009 to -0.001) | -0.005 (-0.009 to -0.001) | -0.003 (-0.005 to -0.001) |
+| Logistic regression | Trimmed mean | -0.002 (-0.005 to -0.000) | -0.001 (-0.003 to +0.000) | -0.001 (-0.003 to +0.000) | -0.002 (-0.005 to -0.000) |
+| Logistic regression | Krum | -0.009 (-0.018 to -0.002) | -0.006 (-0.014 to -0.002) | -0.006 (-0.014 to -0.002) | -0.008 (-0.017 to -0.003) |
+| MLP | Plain mean (no defence) | 0 (reference) | -0.014 (-0.023 to -0.010) | -0.378 (-0.402 to -0.339) | -0.001 (-0.003 to -0.001) |
+| MLP | Median | +0.002 (+0.000 to +0.004) | +0.000 (-0.004 to +0.002) | +0.001 (-0.003 to +0.003) | +0.001 (-0.000 to +0.003) |
+| MLP | Trimmed mean | +0.000 (-0.001 to +0.001) | -0.002 (-0.007 to -0.000) | -0.003 (-0.007 to -0.001) | -0.000 (-0.001 to +0.001) |
+| MLP | Krum | -0.026 (-0.033 to -0.017) | -0.018 (-0.024 to -0.012) | -0.018 (-0.024 to -0.012) | -0.022 (-0.027 to -0.015) |
+<!-- /attacks -->
+
+### Judged against the plan
+
+<!-- verdicts -->
+| Question | Result |
+| --- | --- |
+| Transferred LightGBM beats the user's rate on AP | 6 of 6: Seren, Kalos, Earth, Saturn, Uranus and Venus |
+| ... and the cluster needs more than 7 days to match it | 5 of 6: Seren, Kalos, Earth, Uranus and Venus |
+| Transferred LightGBM catches clearly more failed GPU-hours than the user's rate | 0 of 5: none |
+| Transferred Logistic regression beats the user's rate on AP | 5 of 6: Seren, Earth, Saturn, Uranus and Venus |
+| ... and the cluster needs more than 7 days to match it | 3 of 6: Seren, Earth and Venus |
+| Transferred Logistic regression catches clearly more failed GPU-hours than the user's rate | 1 of 5: Earth |
+| FedAvg close to pooled, Logistic regression | yes, 6 of 6 |
+| FedAvg clearly better / worse than local on AP, Logistic regression | better: Earth; worse: Kalos |
+| FedProx helps, Logistic regression | no, clearly better on 2 of 6 |
+| FedAvg close to pooled, MLP | yes, 5 of 6 |
+| FedAvg clearly better / worse than local on AP, MLP | better: Earth; worse: Saturn |
+| FedProx helps, MLP | no, clearly better on 0 of 6 |
+| Label flipping, Logistic regression | not harmful by our threshold |
+| Scaled update, Logistic regression | harmful; defences that work: Median, Trimmed mean, Krum |
+| Costly-failure flipping, Logistic regression | not harmful by our threshold |
+| Label flipping, MLP | not harmful by our threshold |
+| Scaled update, MLP | harmful; defences that work: Median, Trimmed mean |
+| Costly-failure flipping, MLP | not harmful by our threshold |
+<!-- /verdicts -->
+
+More tables (average precision by training data and job size, the dropped sequence model, Earth's burst, per-cluster federated results, attack costs): [docs/more-results.md](docs/more-results.md). Every value: [docs/cluster-results.json](docs/cluster-results.json) and [docs/phase3-results.json](docs/phase3-results.json).
+
+## Related work
+
+Ranking under a fixed review effort is an established idea in software defect prediction, and all federated methods here are existing ones. In a limited search we found no paper that trains a federated model for GPU job failure across real clusters. The closest papers and the exact differences are in [docs/related-work.md](docs/related-work.md).
 
 ## Data
 
@@ -112,7 +211,7 @@ All values, including logistic regression, ROC-AUC and every interval, are in [d
 - [AcmeTrace](https://github.com/InternLM/AcmeTrace) (Shanghai AI Lab, NSDI'24, CC BY 4.0): Seren and Kalos, 2023.
 - [Helios](https://github.com/S-Lab-System-Group/HeliosData) (SenseTime, SC'21, CC BY 4.0): Earth, Saturn, Uranus and Venus, 2020.
 
-No trace data is redistributed here. Generated arrays appear only in unit tests and in the old browser demo under `web/`, which still runs an earlier synthetic model and says so.
+No trace data is redistributed here. Generated arrays appear only in unit tests. The page in `web/` shows averages from the results files, never trace rows.
 
 ### Data we rejected and why
 
@@ -127,13 +226,18 @@ The loader was removed. The audit and check are in [docs/asi-day0-audit.json](do
 - **Task:** at submission, predict whether a GPU job ends as FAILED, NODE_FAIL or TIMEOUT. Cancelled jobs count as not failed. RUNNING and SUSPENDED jobs are dropped.
 - **Features:** requested GPUs, nodes and CPUs, time of day, and the user's history. Only fields that all six clusters have are used, so job type is left out. A past job counts only after it has ended.
 - **Split:** 60/20/20 by submission time within each cluster. Jobs whose outcome was unknown at a boundary are removed from the earlier part.
-- **Training data:** the cluster's own jobs, all six pooled, or only the other five.
-- **Cost rankings:** failure probability, a model trained on failed GPU-hours, and probability x requested GPUs.
+- **Cost model:** LightGBM trained on failed GPU-hours instead of failure.
+- **Federated:** logistic regression and a small neural network; 60 rounds of 50 local steps; every cluster weighted equally.
 - **Intervals:** three seeds; 95% intervals resample whole days.
 
 ## Limits
 
 - The six clusters come from only two organisations.
+- Phase 3 is exploratory: its test sets had been viewed in phase 2.
+- With two Acme clusters, training on Acme alone has only two clients. Treat Acme to Helios as weak evidence.
+- The learning curve trains once on early data and is tested months later. A model retrained every week would do better.
+- Attack results cover one attacker among six equally weighted clients and assume honest scaling statistics. Krum needs at least 2f + 3 clients, so two attackers were not tested with it.
+- Nothing here gives formal privacy: model updates can leak information, and no secure aggregation or differential privacy was used.
 - The Helios clusters share many user IDs (counts in the results file), so "the other five" is not a fully unseen population for them.
 - The data is from 2020 and 2023. Testing on Helios with Acme in the training set uses later data to predict earlier jobs.
 - Helios timestamps have no time zone. They are read as China time, which affects only the time-of-day features and day boundaries.
@@ -154,15 +258,18 @@ git clone --depth 1 https://github.com/InternLM/AcmeTrace.git data/AcmeTrace
 git clone --depth 1 https://github.com/S-Lab-System-Group/HeliosData.git data/HeliosData
 unzip data/HeliosData/data.zip -d data/HeliosData
 python -m tempra.clusters --models logistic lgbm cost lgbm_history tempra --report docs/cluster-results.json
+python -m tempra.federated --run A B C
+python -m tempra.federated --report docs/phase3-results.json
+python scripts/budget_curves.py
 python scripts/readme_tables.py
 ```
 
-The sequence model takes a few hours on a laptop CPU; the rest takes minutes. Finished fits are cached in `runs/clusters`.
+The sequence model takes a few hours on a laptop CPU and phase 3 takes under two. Finished fits are cached in `runs/`. The last script writes every table, the figure and the page in `web/` from the results files.
 
 `python -m tempra.acme --data data/AcmeTrace/data/job_trace` reproduces the earlier two-cluster benchmark, including its FedAvg baseline ([docs/acme-results.json](docs/acme-results.json)). It also uses job type, so its numbers differ slightly.
 
 ## Provenance
 
-The first version was built with OpenAI Codex assistance; the real-data benchmarks and trace audit were built with Claude. The portfolio owner should review the code and be able to explain every design choice before presenting it.
+The first version was built with OpenAI Codex assistance; the real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude. The portfolio owner should review the code and be able to explain every design choice before presenting it.
 
 Code: [MIT](LICENSE). Datasets keep their own terms; cite the NSDI'24 and SC'21 papers when using them.
