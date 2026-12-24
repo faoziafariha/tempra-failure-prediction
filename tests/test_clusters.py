@@ -86,7 +86,7 @@ def test_report_survives_an_empty_size_group(tmp_path):
     jobs = random_jobs(600)
     jobs["gpu_num"] = 8
     cluster = Cluster(jobs)
-    pd.to_pickle(cluster, tmp_path / "kalos.pkl")
+    cluster.save(tmp_path / "kalos")
     np.savez(tmp_path / "lgbm-own-kalos-0.npz", kalos=np.random.default_rng(0).random(len(cluster.split[2])))
     part, _ = report_cluster("kalos", tmp_path, None, None)
     assert part["by_size"]["1 GPU"] == dict(jobs=0) and part["by_size"]["8+ GPUs"]["jobs"] == len(cluster.split[2])
@@ -94,7 +94,7 @@ def test_report_survives_an_empty_size_group(tmp_path):
 
 
 def test_tempra_fit_is_reproducible():
-    data = {"a": Cluster(random_jobs(600))}
+    data = {"a": Cluster(random_jobs(600))}  # small, so kept in memory
     runs = [fit_tempra(data, ["a"], 0, steps=4, batch=32, every=2)("a", data["a"].split[2]) for _ in range(2)]
     np.testing.assert_allclose(runs[0], runs[1], atol=1e-6)
 

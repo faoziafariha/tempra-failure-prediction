@@ -63,26 +63,50 @@ def histories(jobs, steps=STEPS):
 
 
 class Cluster:
+    """Plain arrays, one entry per job, so they can be memory-mapped and shared between processes."""
     def __init__(self, jobs):
-        self.jobs, self.history = jobs, histories(jobs)
         x = features(jobs)
-        self.x = x.drop(columns=[c for c in x if c.startswith("type_")])
-        self.y, self.lost = jobs.failed.to_numpy(), (jobs.gpu_time * jobs.failed / 3600).to_numpy()
-        self.split = chronological(jobs)
+        x = x.drop(columns=[c for c in x if c.startswith("type_")])
+        self.columns, self.x = np.array(list(x)), x.to_numpy(np.float32)
+        self.history = histories(jobs)
+        self.users, self.user = np.unique(jobs.user.to_numpy(str), return_inverse=True)
+        self.submit, self.end, self.day = jobs.submit_s.to_numpy(), jobs.end_s.to_numpy(), jobs.day.to_numpy()
+        self.gpus, self.duration = jobs.gpu_num.to_numpy(), jobs.duration.to_numpy()
+        self.y, self.hours = jobs.failed.to_numpy(), (jobs.gpu_time / 3600).to_numpy()
+        self.lost = self.hours * self.y
+        self.train, self.val, self.test = chronological(jobs)
         self.log_gpus = np.log1p(jobs.gpu_num.to_numpy(np.float32)) / 2
         self.log_time = np.log1p(jobs.duration.to_numpy(np.float32).clip(0)) / 10
         self.outcome = (1 + jobs.failed + 2 * jobs.cancelled).to_numpy(np.int64)  # 1 completed, 2 failed, 3 cancelled
 
+    def save(self, folder):
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, value in vars(self).items():
+            np.save(folder / f"{name}.npy", value)
+
+    @classmethod
+    def open(cls, folder):
+        out = cls.__new__(cls)
+        for path in Path(folder).glob("*.npy"):
+            setattr(out, path.stem, np.load(path, mmap_mode="r"))
+        return out
+
+    @property
+    def split(self):
+        return self.train, self.val, self.test
+
+    def table(self, rows):
+        return pd.DataFrame(self.x[rows], columns=self.columns)
+
     def dense(self, rows):
-        return self.x.iloc[rows].fillna(0).to_numpy(np.float32)
+        return np.nan_to_num(self.x[rows], nan=0.)
 
     def sequence(self, rows):
         """Past jobs as [size, run time, time since it ended, same size as the new job] + outcome token."""
         past = self.history[rows]
         mask, i = past >= 0, past.clip(0)
-        since = np.log1p((self.jobs.submit_s.to_numpy()[rows, None] - self.jobs.end_s.to_numpy()[i]).clip(0)) / 10
-        gpus = self.jobs.gpu_num.to_numpy()
-        values = np.stack([self.log_gpus[i], self.log_time[i], since, gpus[i] == gpus[rows, None]], -1)
+        since = np.log1p((self.submit[rows][:, None] - self.end[i]).clip(0)) / 10
+        values = np.stack([self.log_gpus[i], self.log_time[i], since, self.gpus[i] == self.gpus[rows][:, None]], -1)
         return (values * mask[..., None]).astype(np.float32), self.outcome[i] * mask, mask
 
     def with_history(self, rows, recent=5):
@@ -96,18 +120,17 @@ class Cluster:
             mean = np.divide(np.nansum(steps, 1), count, out=np.full((len(chunk), steps.shape[2]), np.nan, np.float32),
                              where=count > 0)
             parts.append(np.hstack([steps[:, -recent:].reshape(len(chunk), -1), mean]))
-        past = pd.DataFrame(np.vstack(parts), index=self.x.index[rows]).add_prefix("past_")
-        return pd.concat([self.x.iloc[rows], past], axis=1)
+        past = pd.DataFrame(np.vstack(parts)).add_prefix("past_")
+        return pd.concat([self.table(rows), past], axis=1)
 
 
 def prepare(folder, acme, helios, names=CLUSTERS):
     out = {}
     for name in names:
-        path = Path(folder) / f"{name}.pkl"
-        if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            pd.to_pickle(Cluster(load(name, acme, helios)), path)
-        out[name] = pd.read_pickle(path)
+        path = Path(folder) / name
+        if not (path / "x.npy").exists():
+            Cluster(load(name, acme, helios)).save(path)
+        out[name] = Cluster.open(path)
     return out
 
 
@@ -128,7 +151,7 @@ def fit_logistic(data, members):
 
 def fit_trees(data, members, seed, model_name, threads):
     cost = model_name == "cost"
-    inputs = lambda c, rows: data[c].with_history(rows) if model_name == "lgbm_history" else data[c].x.iloc[rows]
+    inputs = lambda c, rows: data[c].with_history(rows) if model_name == "lgbm_history" else data[c].table(rows)
     x = [pd.concat([inputs(c, data[c].split[k]) for c in members]) for k in (0, 1)]
     target = [np.concatenate([(data[c].lost if cost else data[c].y)[data[c].split[k]] for c in members]) for k in (0, 1)]
     model = (fit_cost if cost else fit_gbm)(x[0], target[0], x[1], target[1], seed, threads)
@@ -257,9 +280,9 @@ def predictions(folder, data, cluster):
     folder, out = Path(folder), {}
     c, test = data[cluster], data[cluster].split[2]
     base = c.y[c.split[0]].mean()
-    out["user failure rate"] = [c.x.fail_last20.iloc[test].fillna(base).to_numpy()]
-    out["most GPUs first"] = [c.x.log_gpus.iloc[test].to_numpy()]
-    gpus = c.jobs.gpu_num.to_numpy()[test]
+    out["user failure rate"] = [c.table(test).fail_last20.astype(float).fillna(base).to_numpy()]
+    out["most GPUs first"] = [c.table(test).log_gpus.to_numpy()]
+    gpus = c.gpus[test]
     for training in TRAINING:
         name = "pooled" if training == "pooled" else f"{training}-{cluster}"
         for model in MODELS:
@@ -274,14 +297,14 @@ def predictions(folder, data, cluster):
 def burst_check(c, scores):
     """How much of a cluster's score rests on its busiest user or its worst day?"""
     test = c.split[2]
-    y, user, day = c.y[test], c.jobs.user.to_numpy()[test], c.jobs.day.to_numpy()[test]
+    y, user, day = c.y[test], c.user[test], c.day[test]
     top = pd.Series(user).value_counts().index[0]
     worst = pd.Series(y).groupby(day).sum().idxmax()
     subsets = {"all test jobs": np.ones(len(y), bool), "without busiest user": user != top,
                "without the day with most failures": day != worst,
                "without that day and the day before": ~np.isin(day, [worst - 1, worst]),
                "without both user and those days": (user != top) & ~np.isin(day, [worst - 1, worst])}
-    fields = c.jobs.iloc[test][["user", "submit_s", "gpu_num", "duration", "failed"]]
+    fields = pd.DataFrame(dict(user=user, submit=c.submit[test], gpus=c.gpus[test], duration=c.duration[test], failed=y))
     metric = lambda p, m: dict(zip(("average_precision", "roc_auc"), map(float, ranked(y[m], p[m], [np.ones(m.sum())])[0])))
     return dict(
         test_jobs=len(y), test_failures=int(y.sum()), busiest_user_job_share=float((user == top).mean()),
@@ -306,13 +329,12 @@ PAIRS = [("lgbm, pooled", "lgbm, own"), ("lgbm, others", "lgbm, own"), ("lgbm, o
 def report_cluster(name, folder, acme, helios):
     data = prepare(folder, acme, helios, [name])
     c, test = data[name], data[name].split[2]
-    y, hours, gpus = c.y[test], c.jobs.gpu_time.to_numpy()[test] / 3600, c.jobs.gpu_num.to_numpy()[test]
-    day = c.jobs.day.to_numpy()[test]
+    y, hours, gpus, day = c.y[test], c.hours[test], c.gpus[test], c.day[test]
     counts, index = day_draws(day)
     lost, local = np.sort(c.lost[test])[::-1], lambda t: str(pd.Timestamp(t + 8 * 3600, unit="s"))
     dataset = dict(
-        gpu_jobs=len(c.y), users=int(c.jobs.user.nunique()), sizes=[len(s) for s in c.split], test_days=counts.shape[1],
-        first=local(c.jobs.submit_s.min()), last=local(c.jobs.submit_s.max()),
+        gpu_jobs=len(c.y), users=len(c.users), sizes=[len(s) for s in c.split], test_days=counts.shape[1],
+        first=local(c.submit.min()), last=local(c.submit.max()),
         failure_rate=[float(c.y[s].mean()) for s in c.split], test_gpu_hours=float(hours.sum()),
         test_failed_gpu_hours=float(lost.sum()), costliest_1pct_of_failures_share=float(top_share(lost)),
         costliest_10_failures_share=float(lost[:10].sum() / lost.sum()))
@@ -330,7 +352,7 @@ def report_cluster(name, folder, acme, helios):
     return dict(dataset=dataset, results={k: dict(summary(d), seeds=len(scores[k])) for k, d in draws.items()},
                 by_size=by_size, burst_check=burst_check(c, scores),
                 differences={f"{a} minus {b}": summary({m: draws[a][m] - draws[b][m] for m in draws[a]})
-                             for a, b in PAIRS if a in draws and b in draws}), set(c.jobs.user)
+                             for a, b in PAIRS if a in draws and b in draws}), set(c.users.tolist())
 
 
 def report(folder, acme, helios, workers=3):
