@@ -2,7 +2,7 @@
 
 **Can GPU clusters predict, at submission time, the job failures that cost the most GPU-hours? A benchmark on six real clusters.**
 
-> Status: phase 2 of 4. Local and pooled baselines are done. Federated training on six clusters, a related-work check and a new demo page come next.
+> Status: phase 3 is running. It is **exploratory**: the test sets had already been viewed in phase 2, so its results can suggest conclusions but not confirm them. The plan was committed before any phase 3 run: [docs/phase3-plan.md](docs/phase3-plan.md).
 
 ## Main findings so far
 

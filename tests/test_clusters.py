@@ -4,7 +4,7 @@ import pytest
 import torch
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from tempra.clusters import CLUSTERS, Cluster, day_draws, evaluate, fit_tempra, histories, load, ranked, report_cluster, training_sets
+from tempra.clusters import CLUSTERS, Cluster, day_draws, evaluate, fit_tempra, histories, load, ranked, report_cluster, training_sets, within_budget
 from tempra.model import TEMPRA
 
 
@@ -54,6 +54,12 @@ def test_cost_shares():
     # Budget = 25 of 100 GPU-hours: job 0 (failed, 10h), job 1 (fine, 10h), then half of job 4 (failed, 10h).
     assert out["failed_gpu_hours_equal_budget"][0] == pytest.approx(15 / 50)
     assert out["jobs_flagged_equal_budget"][0] == pytest.approx(4.5 / 20)  # jobs 2 and 3 used no GPU time
+
+
+def test_budget_rules_for_the_job_that_crosses_the_limit():
+    hours = np.array([10., 60, 10, 10, 10])  # limit = 25 of 100
+    assert within_budget(hours, "stop").tolist() == [True, False, False, False, False]
+    assert within_budget(hours, "skip").tolist() == [True, False, True, False, False]
 
 
 def test_others_never_contains_the_target():

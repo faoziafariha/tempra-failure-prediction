@@ -245,6 +245,22 @@ def day_draws(day, draws=300, seed=0):
     return np.vstack([np.ones(len(days), int), counts]), index
 
 
+def within_budget(ordered_hours, rule):
+    """Which jobs, in ranked order, fit in BUDGET of all GPU-hours?
+
+    stop = end at the first job that does not fit; skip = pass over it and keep adding later jobs that fit.
+    """
+    spent = np.cumsum(ordered_hours)
+    limit = BUDGET * spent[-1]
+    if rule == "stop":
+        return spent <= limit
+    taken, used = np.zeros(len(spent), bool), 0.
+    for i, h in enumerate(ordered_hours.tolist()):
+        if used + h <= limit:
+            taken[i], used = True, used + h
+    return taken
+
+
 def evaluate(p_seeds, y, hours, counts, index):
     """Metric -> array [1 + draws], averaged over seeds."""
     weights = [c[index] for c in counts]
@@ -266,6 +282,11 @@ def evaluate(p_seeds, y, hours, counts, index):
         part[order] = ((BUDGET * spent[-1] - spent + hours[order]) / np.maximum(hours[order], 1e-12)).clip(0, 1)
         with np.errstate(invalid="ignore", divide="ignore"):
             out["failed_gpu_hours_equal_budget"] = counts @ np.bincount(index, hours * y * part, counts.shape[1]) / lost
+            for rule in ("stop", "skip"):
+                flag = np.zeros(len(p))
+                flag[order[within_budget(hours[order], rule)]] = 1
+                out[f"failed_gpu_hours_budget_{rule}"] = counts @ np.bincount(index, hours * y * flag, counts.shape[1]) / lost
+                out[f"all_gpu_hours_budget_{rule}"] = counts @ np.bincount(index, hours * flag, counts.shape[1]) / total
         out["jobs_flagged_equal_budget"] = (counts @ np.bincount(index, part, counts.shape[1])
                                             / (counts @ np.bincount(index, minlength=counts.shape[1])))
         runs.append(out)
