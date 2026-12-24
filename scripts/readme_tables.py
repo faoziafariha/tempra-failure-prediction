@@ -1,8 +1,12 @@
-"""Rewrite the README tables between <!-- name --> and <!-- /name --> from docs/cluster-results.json."""
+"""Write every reported number from the results files: the tables between <!-- name --> and <!-- /name --> in
+README.md, docs/more-results.md and docs/interview-guide.md, the figure, and the static page in web/."""
+import html
 import json
 import re
 from pathlib import Path
 
+read = lambda f: json.loads(Path(f).read_text(encoding="utf-8"))
+P3, CURVES = read("docs/phase3-results.json"), read("docs/budget-curves.json")
 R = json.loads(Path("docs/cluster-results.json").read_text(encoding="utf-8"))["clusters"]
 CHECK = json.loads(Path("docs/asi-state-check.json").read_text(encoding="utf-8"))
 AUDIT = json.loads(Path("docs/asi-day0-audit.json").read_text(encoding="utf-8"))
@@ -56,9 +60,219 @@ blocks["rejected"] = (
     f"({CHECK['rows_covered']:,} rows) never contains `Failed`, judging by the minimum and maximum state stored in each file; {sum(v for k, v in CHECK['summary'].items() if 'Standby' in k)} of those days "
     f"also have `Standby`, which is a capacity status, not an outcome. {AUDIT['pods_vanished_without_terminal_state'] / AUDIT['pods']:.0%} of day-0 "
     f"pods disappear with no recorded reason, and guessing that they failed would invent labels.")
-path = Path("README.md")
-text = path.read_text(encoding="utf-8")
-for key, body in blocks.items():
-    text, n = re.subn(rf"(<!-- {key} -->\n).*?(\n<!-- /{key} -->)", lambda m: m[1] + body + m[2], text, flags=re.S)
-    assert n == 1, key
-path.write_text(text, encoding="utf-8")
+
+# Phase 3
+AP, COST, HELIOS = "average_precision", "cost_at_25pct", ("earth", "saturn", "uranus", "venus")
+mark = lambda c: name(c) + (" (later data)" if c in HELIOS else "")
+cdiff = lambda m: f"{100 * m['value']:+.0f} ({100 * m['interval'][0]:+.0f} to {100 * m['interval'][1]:+.0f})"
+above, below = lambda m: m["interval"][0] > 0, lambda m: m["interval"][1] < 0
+days = lambda e: "more than 30" if e["days_to_match"] is None else str(e["days_to_match"])
+T, F, M = P3["transfer"], P3["federated"], P3["malicious"]
+kinds = {"logistic": "Logistic regression", "mlp": "MLP"}
+attack_names = {"flip": "Label flipping", "scaled": "Scaled update", "costly": "Costly-failure flipping"}
+rule_names = {"mean": "Plain mean (no defence)", "median": "Median", "trimmed": "Trimmed mean", "krum": "Krum"}
+
+blocks["transfer"] = table(
+    ["Test cluster", "User's rate", "Transferred", "Own model", "Transferred minus user's rate", "Transferred minus own"],
+    [[mark(c), ap(t["user_failure_rate"][AP]), ap(e["transferred"][AP]), ap(e["own"][AP]), diff(e["transferred_minus_rule"][AP]),
+      diff(e["transferred_minus_own"][AP])] for c, t in T.items() for e in [t["models"]["lgbm"]]])
+blocks["transfer-cost"] = table(
+    ["Test cluster", "User's rate", "Transferred", "Own model", "Transferred minus user's rate, points"],
+    [[mark(c), pct(t["user_failure_rate"][COST]), pct(e["transferred"][COST]), pct(e["own"][COST]), cdiff(e["transferred_minus_rule"][COST])]
+     for c, t in T.items() for e in [t["models"]["lgbm"]]])
+blocks["days"] = table(
+    ["Test cluster", "Transferred", "1 day", "3 days", "7 days", "14 days", "30 days", "Days to match", "Days to match, logistic"],
+    [[mark(c), ap(e["transferred"][AP])] + [ap(w["score"][AP]) for w in e["curve"]["windows"].values()]
+     + [days(e["curve"]), days(t["models"]["logistic"]["curve"])] for c, t in T.items() for e in [t["models"]["lgbm"]]])
+blocks["days-cost"] = table(
+    ["Test cluster", "User's rate", "Transferred", "1 day", "3 days", "7 days", "14 days", "30 days"],
+    [[mark(c), pct(t["user_failure_rate"][COST]), pct(e["transferred"][COST])] + [pct(w["score"][COST]) for w in e["curve"]["windows"].values()]
+     for c, t in T.items() for e in [t["models"]["lgbm"]]])
+blocks["days-planned"] = table(
+    ["Test cluster", "LightGBM", "Logistic regression", "Finished jobs in the first 1 / 3 / 7 / 14 / 30 days"],
+    [[mark(c)] + [days(t["models"][m]["curve_as_planned"]) for m in ("lgbm", "logistic")]
+     + [" / ".join(f"{w['jobs']:,}" for w in t["models"]["lgbm"]["curve_as_planned"]["windows"].values())] for c, t in T.items()])
+blocks["transfer-mean"] = table(
+    ["Model", "AP minus user's rate", "AP minus own model", "Cost at 25% minus user's rate, points", "Cost at 25% minus own model, points"],
+    [[label, diff(P3["transfer_mean"][m]["minus_rule"][AP]), diff(P3["transfer_mean"][m]["minus_own"][AP]),
+      cdiff(P3["transfer_mean"][m]["minus_rule"][COST]), cdiff(P3["transfer_mean"][m]["minus_own"][COST])]
+     for m, label in (("lgbm", "LightGBM"), ("logistic", "Logistic regression"))])
+blocks["transfer-logistic"] = table(
+    ["Test cluster", "Transferred AP", "Own AP", "AP minus user's rate", "Cost at 25% minus user's rate, points"],
+    [[mark(c), ap(e["transferred"][AP]), ap(e["own"][AP]), diff(e["transferred_minus_rule"][AP]), cdiff(e["transferred_minus_rule"][COST])]
+     for c, t in T.items() for e in [t["models"]["logistic"]]])
+methods = {"local": "Local", "pooled": "Pooled", "fedavg": "FedAvg", "fedprox": "FedProx", "lgbm": "LightGBM", "user failure rate": "User's rate"}
+groups = {"all": "All six clusters", "helios": "Helios to Acme", "acme": "Acme to Helios (2 clients, later data)"}
+cell = lambda v: f"{ap(v[AP])} / {pct(v[COST])}"
+blocks["federated"] = table(
+    ["Training clusters", "Model"] + list(methods.values()),
+    [[g, kinds[k]] + [cell(F[k][q]["mean"]["methods"][m]) for m in methods] for q, g in groups.items() for k in kinds])
+blocks["federated-diff"] = table(
+    ["Training clusters", "Model", "FedAvg minus local, AP", "FedAvg minus pooled, AP", "FedAvg minus local, cost points", "FedProx minus FedAvg, AP"],
+    [[g, kinds[k], diff(d["fedavg minus local"][AP]), diff(d["fedavg minus pooled"][AP]), cdiff(d["fedavg minus local"][COST]),
+      diff(d["fedprox minus fedavg"][AP])] for q, g in groups.items() for k in kinds for d in [F[k][q]["mean"]["differences"]]])
+blocks["federated-clusters"] = table(
+    ["Cluster", "Model", "Local", "Pooled", "FedAvg", "FedAvg minus local, AP", "FedAvg minus pooled, AP"],
+    [[name(c), kinds[k]] + [ap(x["methods"][m][AP]) for m in ("local", "pooled", "fedavg")]
+     + [diff(x["differences"][f"fedavg minus {m}"][AP]) for m in ("local", "pooled")]
+     for k in kinds for c, x in F[k]["all"]["clusters"].items()])
+blocks["attacks"] = table(
+    ["Model", "Aggregation", "Nobody attacks"] + list(attack_names.values()),
+    [[kinds[k], rule_names[q], diff(M[k]["no_attack"][q]["minus_plain_mean"][AP]) if q != "mean" else "0 (reference)"]
+     + [diff(M[k]["attacks"][a][q]["minus_plain_mean_without_attack"][AP]) for a in attack_names] for k in kinds for q in rule_names])
+blocks["attacks-cost"] = table(
+    ["Model", "Aggregation", "Nobody attacks"] + list(attack_names.values()),
+    [[kinds[k], rule_names[q], cdiff(M[k]["no_attack"][q]["minus_plain_mean"][COST]) if q != "mean" else "0 (reference)"]
+     + [cdiff(M[k]["attacks"][a][q]["minus_plain_mean_without_attack"][COST]) for a in attack_names] for k in kinds for q in rule_names])
+FIVE = [c for c in R if c != "kalos"]
+part, stop, skip = (f"failed_gpu_hours_{k}" for k in ("equal_budget", "budget_stop", "budget_skip"))
+blocks["rules"] = table(
+    ["Cluster", "LightGBM: part / stop / skip", "Cost model: part / stop / skip"],
+    [[name(c)] + [" / ".join(f"{R[c]['results'][m][k]['value']:.1%}" for k in (part, stop, skip)) for m in ("lgbm, own", "cost, own")] for c in R])
+
+
+# Verdicts, using the criteria in docs/phase3-plan.md
+def listed(cs):
+    cs = [c.title() for c in cs]
+    return "none" if not cs else cs[0] if len(cs) == 1 else ", ".join(cs[:-1]) + " and " + cs[-1]
+
+
+def harm(m):
+    return (m[AP]["value"] <= -.02 and below(m[AP])) or (m[COST]["value"] <= -.05 and below(m[COST]))
+
+
+rows = []
+for m, label in (("lgbm", "LightGBM"), ("logistic", "Logistic regression")):
+    e = {c: t["models"][m] for c, t in T.items()}
+    beats = [c for c in e if above(e[c]["transferred_minus_rule"][AP])]
+    slow = [c for c in e if (e[c]["curve"]["days_to_match"] or 99) > 7]
+    cheap = [c for c in e if c != "kalos" and above(e[c]["transferred_minus_rule"][COST])]
+    rows += [[f"Transferred {label} beats the user's rate on AP", f"{len(beats)} of 6: {listed(beats)}"],
+             [f"... and the cluster needs more than 7 days to match it", f"{len(set(beats) & set(slow))} of 6: {listed([c for c in beats if c in slow])}"],
+             [f"Transferred {label} catches clearly more failed GPU-hours than the user's rate", f"{len(cheap)} of 5: {listed(cheap)}"]]
+for k in kinds:
+    x = F[k]["all"]["clusters"]
+    near = [c for c in x if abs(x[c]["differences"]["fedavg minus pooled"][AP]["value"]) <= .01]
+    up, down = ([c for c in x if f(x[c]["differences"]["fedavg minus local"][AP])] for f in (above, below))
+    prox = [c for c in x if above(x[c]["differences"]["fedprox minus fedavg"][AP])]
+    rows += [[f"FedAvg close to pooled, {kinds[k]}", f"{'yes' if len(near) >= 5 else 'no'}, {len(near)} of 6"],
+             [f"FedAvg clearly better / worse than local on AP, {kinds[k]}", f"better: {listed(up)}; worse: {listed(down)}"],
+             [f"FedProx helps, {kinds[k]}", f"{'yes' if len(prox) >= 4 else 'no'}, clearly better on {len(prox)} of 6"]]
+for k in kinds:
+    for a, label in attack_names.items():
+        hit = M[k]["attacks"][a]
+        bad = hit["mean"]["minus_plain_mean_without_attack"]
+        works = [rule_names[q] for q in ("median", "trimmed", "krum") if harm(bad)
+                 and all(hit[q]["minus_plain_mean_without_attack"][v]["value"] >= bad[v]["value"] / 2 for v in (AP, COST))
+                 and M[k]["no_attack"][q]["minus_plain_mean"][AP]["value"] > -.01]
+        rows.append([f"{label}, {kinds[k]}", f"harmful; defences that work: {', '.join(works) or 'none'}" if harm(bad) else "not harmful by our threshold"])
+blocks["verdicts"] = table(["Question", "Result"], rows).replace("| --- | ---: |", "| --- | --- |")
+
+at = lambda b, m, i: f"{CURVES['mean_without_kalos'][b][m][i]:.0%}"
+wins = [c for c in FIVE if above(R[c]["differences"]["lgbm, own minus cost, own"][part])]
+blocks["headline"] = (
+    f"If an operator can review **10% of jobs**, a model trained on cost catches {at('jobs', 'Cost model', 10)} of failed GPU-hours and a plain failure "
+    f"classifier {at('jobs', 'LightGBM', 10)}. If they can review jobs worth **25% of GPU-hours**, the order flips: the classifier catches "
+    f"{at('gpu_hours', 'LightGBM', 25)} and the cost model {at('gpu_hours', 'Cost model', 25)}, about what random picks would. "
+    f"The user's recent failure rate, with no model at all, catches {at('gpu_hours', chr(85) + 'ser' + chr(39) + 's failure rate', 25)}.")
+blocks["headline-note"] = (
+    f"Averages over five clusters; Kalos is left out because ten jobs hold {R['kalos']['dataset']['costliest_10_failures_share']:.0%} of its failed GPU-hours. "
+    f"At the 25% budget the classifier's lead over the cost model is clear on {listed(wins)}, and not on {listed([c for c in FIVE if c not in wins])}.")
+lg, mlp = T, F["mlp"]["all"]["mean"]
+scaled = M["mlp"]["attacks"]["scaled"]
+costgap = [R[c]["results"]["cost, own"][k]["value"] for c in ("seren",) for k in (part, stop, skip)]
+TM, fed = P3["transfer_mean"], {k: F[k]["all"]["mean"]["differences"] for k in kinds}
+points = lambda m: f"{100 * m['value']:+.0f} points ({100 * m['interval'][0]:+.0f} to {100 * m['interval'][1]:+.0f})"
+blocks["answer"] = "\n".join([
+    f"- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on "
+    f"{rows[0][1].split(':')[0]} clusters. On {rows[1][1].split(':')[0]}, the cluster needs more than 7 days of its own data to match it.",
+    f"- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by {points(TM['logistic']['minus_rule'][COST])} on average with "
+    f"logistic regression, and by {points(TM['lgbm']['minus_rule'][COST])} with LightGBM, which is not a clear gain.",
+    f"- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is "
+    f"{ap(mlp['methods']['fedavg'][AP])} with FedAvg, {ap(mlp['methods']['pooled'][AP])} pooled and {ap(mlp['methods']['local'][AP])} local. In GPU-hours caught, FedAvg minus local is "
+    f"{points(fed['logistic']['fedavg minus local'][COST])} for logistic regression and {points(fed['mlp']['fedavg minus local'][COST])} for the network. FedProx does not help.",
+    f"- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by {-scaled['mean']['minus_plain_mean_without_attack'][AP]['value']:.2f}. "
+    f"Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs {-M['mlp']['no_attack']['krum']['minus_plain_mean'][AP]['value']:.3f} AP even when nobody attacks.",
+])
+blocks["rule-check"] = (
+    f"The job that crosses the 25% limit is counted in part. Stopping there or skipping it does not rescue the cost model on Seren: "
+    f"{costgap[0]:.1%} in part, {costgap[1]:.1%} if we stop, {costgap[2]:.1%} if we skip.")
+
+# Figure
+COLORS = {"LightGBM": "s1", "Cost model": "s2", "User's failure rate": "s3"}
+LIGHT = dict(surface="#ffffff", ink="#191919", soft="#666666", grid="#e6e6e6", s1="#257de0", s2="#f47230", s3="#00b894")
+W, H, TOP, SIDE = 400, 270, 70, 340
+PANELS = (("jobs", "Failed GPU-hours caught, budget in jobs", 52, 10), ("gpu_hours", "Failed GPU-hours caught, budget in GPU-hours", 470, 25))
+
+
+def figure(css):
+    x = lambda left, i: left + SIDE * i / 100
+    y = lambda v: TOP + H - 70 - (H - 70) * v
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330" role="img" aria-label="Share of failed GPU-hours caught against the '
+           f'review budget. The cost model leads when the budget counts jobs; LightGBM and the user failure rate lead when it counts GPU-hours.">{css}'
+           '<rect width="840" height="330" class="bg"/>']
+    for k, m in enumerate(COLORS):
+        out.append(f'<path d="M{52 + 150 * k} 18h18" class="line {COLORS[m]}"/><text x="{76 + 150 * k}" y="22" class="ink">{html.escape(m)}</text>')
+    out.append('<path d="M502 18h18" class="ref"/><text x="526" y="22" class="ink">Random picks</text>')
+    for budget, title, left, at_ in PANELS:
+        out.append(f'<text x="{left}" y="54" class="title">{title}</text>')
+        for v in (0, .25, .5, .75, 1):
+            out.append(f'<path d="M{left} {y(v):.1f}h{SIDE}" class="grid"/><text x="{left - 8}" y="{y(v) + 4:.1f}" class="soft" text-anchor="end">{v:.0%}</text>'
+                       f'<text x="{x(left, 100 * v):.0f}" y="{y(0) + 20:.0f}" class="soft" text-anchor="middle">{v:.0%}</text>')
+        out.append(f'<path d="M{left} {y(0):.1f}L{left + SIDE} {y(1):.1f}" class="ref"/><path d="M{x(left, at_):.1f} {y(0):.1f}V{y(1):.1f}" class="limit"/>')
+        curves = CURVES["mean_without_kalos"][budget]
+        for m, c in COLORS.items():
+            out.append(f'<path class="line {c}" d="M' + "L".join(f"{x(left, i):.1f} {y(v):.1f}" for i, v in enumerate(curves[m])) + '"/>')
+        spots = sorted(COLORS, key=lambda m: -curves[m][at_])
+        labels = []
+        for m in spots:
+            labels.append(max(y(curves[m][at_]) + 4, labels[-1] + 14 if labels else 0))
+            out.append(f'<circle cx="{x(left, at_):.1f}" cy="{y(curves[m][at_]):.1f}" r="4.5" class="dot {COLORS[m]}"/>')
+        for m, ly in zip(spots, labels):
+            side = -1 if curves[m][at_] > .4 else 1
+            out.append(f'<text x="{x(left, at_) + 9 * side:.1f}" y="{ly + (-6 if side < 0 else 6):.1f}" class="value" text-anchor="{"end" if side < 0 else "start"}">{curves[m][at_]:.0%}</text>')
+        out.append(f'<text x="{left + SIDE / 2}" y="{y(0) + 40:.0f}" class="soft" text-anchor="middle">Share of {"jobs" if budget == "jobs" else "GPU-hours"} reviewed</text>')
+        out.append(f'<g class="hover" data-panel="{budget}" data-left="{left}" data-side="{SIDE}"><path class="cross" d="M0 {y(0):.1f}V{y(1):.1f}"/>'
+                   f'<rect x="{left}" y="{y(1):.1f}" width="{SIDE}" height="{H - 70}" fill="transparent" tabindex="0" role="slider" aria-label="{title}" '
+                   f'aria-valuemin="0" aria-valuemax="100" aria-valuenow="{at_}"/></g>')
+    return "".join(out) + "</svg>"
+
+
+SHAPES = ("text{font:12px system-ui,'Segoe UI',Arial,sans-serif}.bg{fill:var(--surface)}.ink,.title,.value{fill:var(--ink)}.soft{fill:var(--soft)}"
+          ".title{font-size:14px;font-weight:600}.value{font-weight:600}.grid{stroke:var(--grid)}.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}"
+          ".ref{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:6 4}.limit{stroke:var(--soft);stroke-width:1}.cross{stroke:var(--ink);visibility:hidden}"
+          ".line.s1{stroke:var(--s1)}.line.s2{stroke:var(--s2)}.line.s3{stroke:var(--s3)}.dot{stroke:var(--surface);stroke-width:2}"
+          ".dot.s1{fill:var(--s1)}.dot.s2{fill:var(--s2)}.dot.s3{fill:var(--s3)}")
+flat = re.sub(r"var\(--(\w+)\)", lambda m: LIGHT[m[1]], SHAPES)
+Path("docs/budget-figure.svg").write_text(figure(f"<style>{flat}</style>") + "\n", encoding="utf-8", newline="\n")
+
+# Static page: the same blocks as HTML
+bold = lambda t: re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(t, quote=False))
+
+
+def as_html(block):
+    lines = block.split("\n")
+    if block.startswith("- "):
+        return "<ul>" + "".join(f"<li>{bold(v[2:])}</li>" for v in lines) + "</ul>"
+    if not block.startswith("|"):
+        return f"<p>{bold(block)}</p>"
+    cells = [[v.strip() for v in line.strip("|").split("|")] for line in lines]
+    row = lambda r, tag: "<tr>" + "".join(f"<{tag}{'' if i or tag == 'th' else ' class=first'}>{bold(v)}</{tag}>" for i, v in enumerate(r)) + "</tr>"
+    return f"<div class=scroll><table><thead>{row(cells[0], 'th')}</thead><tbody>{''.join(row(r, 'td') for r in cells[2:])}</tbody></table></div>"
+
+
+page = Path("scripts/page.html").read_text(encoding="utf-8").replace("{{figure}}", figure(""))
+page = re.sub(r"\{\{([\w-]+)\}\}", lambda m: as_html(blocks[m[1]]), page)
+Path("web/index.html").write_text(page, encoding="utf-8", newline="\n")
+Path("web/style.css").write_text(re.sub(r"(/\* figure \*/\n).*", lambda m: m[1] + SHAPES, Path("web/style.css").read_text(encoding="utf-8")) , encoding="utf-8", newline="\n")
+Path("web/curves.json").write_text(json.dumps({b: {m: [round(v, 4) for v in c] for m, c in p.items()} for b, p in CURVES["mean_without_kalos"].items()}) + "\n",
+                                   encoding="utf-8", newline="\n")
+
+used = set()
+for path in map(Path, ("README.md", "docs/more-results.md", "docs/interview-guide.md")):
+    text = path.read_text(encoding="utf-8")
+    for key in re.findall(r"<!-- ([\w-]+) -->", text):
+        text = re.sub(rf"(<!-- {key} -->\n).*?(<!-- /{key} -->)", lambda m: m[1] + blocks[key] + "\n" + m[2], text, flags=re.S)
+        used.add(key)
+    path.write_text(text, encoding="utf-8", newline="\n")
+print("not shown in any document:", sorted(set(blocks) - used) or "none")
