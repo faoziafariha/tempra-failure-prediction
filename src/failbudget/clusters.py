@@ -3,8 +3,8 @@
 Data: AcmeTrace (Seren, Kalos; 2023) and Helios (Earth, Saturn, Uranus, Venus; 2020), both CC BY 4.0.
 For each cluster, a model is trained on its own data, on all six pooled, or on the other five.
 
-  python -m tempra.clusters --models logistic lgbm cost tempra   # fits are cached in runs/clusters
-  python -m tempra.clusters --report docs/cluster-results.json   # scores the cached test predictions
+  python -m failbudget.clusters --models logistic lgbm cost sequence   # fits are cached in runs/clusters
+  python -m failbudget.clusters --report docs/cluster-results.json   # scores the cached test predictions
 """
 import argparse
 import json
@@ -18,12 +18,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score
 
 from .acme import EPOCH, FAILED, chronological, features, fit_cost, fit_gbm, load_jobs, moments, top_share
-from .model import TEMPRA
+from .model import SequenceModel
 
 ACME, HELIOS = ("seren", "kalos"), ("earth", "saturn", "uranus", "venus")
 CLUSTERS, TRAINING, SEEDS = ACME + HELIOS, ("own", "pooled", "others"), (0, 1, 2)
 SIZES = {"1 GPU": (1, 1), "2-7 GPUs": (2, 7), "8+ GPUs": (8, np.inf)}
-MODELS = ("logistic", "lgbm", "cost", "lgbm_history", "tempra")
+MODELS = ("logistic", "lgbm", "cost", "lgbm_history", "sequence")
 TOP, BUDGET, STEPS = (.01, .05, .10), .25, 20
 
 
@@ -110,7 +110,7 @@ class Cluster:
         return (values * mask[..., None]).astype(np.float32), self.outcome[i] * mask, mask
 
     def with_history(self, rows, recent=5):
-        """Tabular features plus the information TEMPRA reads: last 5 jobs in full, means over all 20."""
+        """Tabular features plus the information the sequence model reads: last 5 jobs in full, means over all 20."""
         parts = []
         for chunk in np.array_split(rows, len(rows) // 100_000 + 1):
             values, tokens, mask = self.sequence(chunk)
@@ -158,7 +158,7 @@ def fit_trees(data, members, seed, model_name, threads):
     return lambda c, rows: model(inputs(c, rows))
 
 
-def fit_tempra(data, members, seed, steps=3000, batch=1024, every=250, hidden=24, patience=4, log=None):
+def fit_sequence(data, members, seed, steps=3000, batch=1024, every=250, hidden=24, patience=4, log=None):
     """Keep the checkpoint with the best mean validation AP over the training clusters; stop after
     `patience` checks without improvement. Test rows are never used."""
     torch.manual_seed(seed)
@@ -166,7 +166,7 @@ def fit_tempra(data, members, seed, steps=3000, batch=1024, every=250, hidden=24
     mean, std = moments([data[c].dense(data[c].split[0]) for c in members])
     pool = np.concatenate([np.stack([np.full(len(data[c].split[0]), k), data[c].split[0]], 1)
                            for k, c in enumerate(members)])
-    model = TEMPRA(hidden, channels=4, tokens=4, static=len(mean))
+    model = SequenceModel(hidden, channels=4, tokens=4, static=len(mean))
 
     def logits(c, rows):
         values, tokens, mask = data[c].sequence(rows)
@@ -216,7 +216,7 @@ def fit_all(folder, acme, helios, models, seeds, threads, only=""):
                 if path.exists():
                     continue
                 predict = (fit_logistic(data, members) if model == "logistic" else
-                           fit_tempra(data, members, seed) if model == "tempra" else
+                           fit_sequence(data, members, seed) if model == "sequence" else
                            fit_trees(data, members, seed, model, threads))
                 np.savez(path, **{c: predict(c, data[c].split[2]) for c in targets})
                 print("fitted", path.stem, flush=True)
@@ -344,7 +344,7 @@ def burst_check(c, scores):
 
 PAIRS = [("lgbm, pooled", "lgbm, own"), ("lgbm, others", "lgbm, own"), ("lgbm, own", "logistic, own"),
          ("lgbm, own", "user failure rate"), ("lgbm, others", "user failure rate")] + [
-    (a, b) for t in TRAINING for a, b in ((f"tempra, {t}", f"lgbm, {t}"), (f"tempra, {t}", f"lgbm_history, {t}"),
+    (a, b) for t in TRAINING for a, b in ((f"sequence, {t}", f"lgbm, {t}"), (f"sequence, {t}", f"lgbm_history, {t}"),
                                           (f"lgbm_history, {t}", f"lgbm, {t}"))] + [
     (f"lgbm, {t}", f"cost, {t}") for t in TRAINING] + [
     (f"{m}, {t}", "most GPUs first") for m in ("cost", "lgbm x GPUs") for t in TRAINING]

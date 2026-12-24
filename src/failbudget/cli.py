@@ -11,7 +11,7 @@ from sklearn.metrics import (accuracy_score, average_precision_score, brier_scor
 from torch.utils.data import DataLoader, TensorDataset
 
 from .data import fit_scaler, load_jsonl, split
-from .model import TEMPRA
+from .model import SequenceModel
 from .policy import recommend
 
 
@@ -50,7 +50,7 @@ def train(args):
     resources = torch.from_numpy(((x - mean) / std).astype(np.float32))
     events = torch.from_numpy(e)
     labels = torch.from_numpy(y)
-    model = TEMPRA()
+    model = SequenceModel()
     optimizer = torch.optim.AdamW(model.parameters(), lr=.002, weight_decay=.001)
     positive_weight = float((1 - y[train_idx]).sum() / y[train_idx].sum())
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(positive_weight))
@@ -94,7 +94,7 @@ def train(args):
                   partitions=dict(train=len(train_idx), validation=len(val_idx), test=len(test_idx),
                                   dropped=len(y)-sum(map(len, [train_idx, val_idx, test_idx]))),
                   failure_prevalence=float(y[test_idx].mean()), threshold=threshold,
-                  tempra=metrics(y[test_idx], tp, threshold), baseline_threshold=bt,
+                  sequence=metrics(y[test_idx], tp, threshold), baseline_threshold=bt,
                   logistic_regression=metrics(y[test_idx], btp, bt),
                   majority_accuracy=float(max(y[test_idx].mean(), 1-y[test_idx].mean())),
                   history=history, recovery_actions_executed=False,
@@ -113,7 +113,7 @@ def train(args):
 
 def load_model(path):
     checkpoint = torch.load(path, map_location='cpu', weights_only=True)
-    model = TEMPRA()
+    model = SequenceModel()
     model.load_state_dict(checkpoint['state'])
     model.eval()
     return model, checkpoint
@@ -137,7 +137,7 @@ def infer(model, checkpoint, resources, events):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='TEMPRA research prototype')
+    parser = argparse.ArgumentParser(description='FailBudget earlier window pipeline')
     sub = parser.add_subparsers(dest='command', required=True)
     training = sub.add_parser('train')
     training.add_argument('--data', required=True, help='Prepared JSONL; see docs/data.md')

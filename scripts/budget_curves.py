@@ -1,11 +1,11 @@
 """Share of failed GPU-hours caught against the review budget, counted in jobs and in GPU-hours.
-Reads the cached predictions of tempra.clusters and writes aggregates only to docs/budget-curves.json."""
+Reads the cached predictions of failbudget.clusters and writes aggregates only to docs/budget-curves.json."""
 import json
 from pathlib import Path
 
 import numpy as np
 
-from tempra.clusters import CLUSTERS, predictions, prepare
+from failbudget.clusters import CLUSTERS, predictions, prepare
 
 CACHE, GRID = "runs/clusters", np.linspace(0, 1, 101)
 MODELS = {"user failure rate": "User's failure rate", "lgbm, own": "LightGBM", "cost, own": "Cost model"}

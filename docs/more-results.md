@@ -30,9 +30,9 @@ The four Helios clusters share many users, so "other five" is weaker evidence th
 | Venus | 0.605 (0.199) | 0.587 (0.205) | 0.698 (0.189) | 71% |
 <!-- /size -->
 
-## The TEMPRA sequence model minus LightGBM with the same history (average precision, 95% interval)
+## The sequence model minus LightGBM with the same history (average precision, 95% interval)
 
-<!-- tempra -->
+<!-- sequence -->
 | Cluster | Own data | All six | Other five |
 | --- | ---: | ---: | ---: |
 | Seren | -0.004 (-0.018 to +0.019) | +0.003 (-0.015 to +0.011) | +0.018 (-0.000 to +0.029) |
@@ -41,9 +41,9 @@ The four Helios clusters share many users, so "other five" is weaker evidence th
 | Saturn | -0.004 (-0.010 to +0.003) | -0.014 (-0.020 to -0.006) | -0.011 (-0.025 to +0.002) |
 | Uranus | +0.017 (+0.005 to +0.026) | -0.004 (-0.013 to +0.002) | +0.019 (+0.007 to +0.028) |
 | Venus | -0.022 (-0.052 to -0.000) | -0.012 (-0.020 to -0.006) | -0.010 (-0.020 to -0.003) |
-<!-- /tempra -->
+<!-- /sequence -->
 
-TEMPRA reads each user's last 20 finished jobs as a sequence. Wins and losses are small and depend on the cluster, so it was dropped. The code stays so the comparison can be repeated.
+The sequence model reads each user's last 20 finished jobs as a sequence. Wins and losses are small and depend on the cluster, so it was dropped. The code stays so the comparison can be repeated.
 
 ## Earth's very high score
 

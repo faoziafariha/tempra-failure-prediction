@@ -1,6 +1,6 @@
 # Interview guide
 
-**60 seconds:** "I predict, when a GPU job is submitted, whether it will fail, on six real clusters from two organisations. The main lesson is about measurement: the best model depends on how you count the review budget. Count jobs, and a model trained on cost wins. Count GPU-hours, and it loses to a plain classifier. Then I asked whether clusters can learn together without sharing logs. A shared model clearly finds more failures than a simple rule, but the gain in GPU-hours caught is only a few points."
+**60 seconds:** "I predict, when a GPU job is submitted, whether it will fail, on six real clusters from two organisations. The main lesson is about measurement: the best model depends on how you count the review budget. Count jobs, and a model trained on cost wins. Count GPU-hours, and it loses to a plain classifier. Then I asked whether clusters can learn together without sharing logs. A cluster with plenty of history gains no clear accuracy from federated learning. The benefit is for a new cluster with little history, and even there it catches only a few points more GPU-hours."
 
 Say "I" only for work you have reviewed and can explain. The numbers:
 
@@ -9,10 +9,10 @@ If an operator can review **10% of jobs**, a model trained on cost catches 68% o
 <!-- /headline -->
 
 <!-- answer -->
-- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it.
-- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain.
-- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is 0.696 with FedAvg, 0.696 pooled and 0.703 local. In GPU-hours caught, FedAvg minus local is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network. FedProx does not help.
-- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs 0.026 AP even when nobody attacks.
+- **An established cluster gains no clear accuracy from federated learning.** For the small neural network, mean average precision (AP) is 0.696 with FedAvg and 0.703 when each cluster trains alone. FedAvg does match training on pooled data (0.696). FedProx does not help.
+- **The benefit is for a new cluster with little history.** LightGBM trained only on the other organisation beats the user's recent failure rate on AP on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it. With logistic regression, Saturn and Uranus need only one day.
+- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain. FedAvg minus training alone is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network.
+- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm. Krum costs 0.026 AP even when nobody attacks. The defences were tested with one attacker, six similar clusters and three simple attacks, so this does not show general robustness.
 <!-- /answer -->
 
 **Why does the winner flip?** The cost model puts the largest jobs first. That is good when you count jobs, but a few of them use up a GPU-hour budget, and many of them succeed.
@@ -27,9 +27,11 @@ The job that crosses the 25% limit is counted in part. Stopping there or skippin
 
 **How do you avoid leakage?** A past job enters a history feature only after it ends. Splits are chronological, and jobs still running at a boundary are dropped. Tests check both.
 
-**Does federated learning help?** It matches pooled data, but does not clearly beat a cluster's own model on average precision. The value is for a cluster with little history.
+**Does federated learning help?** Not clearly for an established cluster: FedAvg matches pooled data but does not beat the cluster's own model on average precision. The benefit is for a new cluster with little history, and with logistic regression some clusters catch up after one day.
 
 **Why did label flipping do so little?** The loss was below the threshold set in the plan. One of six equally weighted clients was lying, so the other five outweigh it. Scaling the update by six removes that protection.
+
+**Is the federated setup robust, then?** I can't claim that. I tested one attacker, six similar clusters and three simple attacks. Two attackers, or an attacker who knows the defence, could do much worse.
 
 **Why does Krum cost accuracy with no attacker?** It keeps one cluster's update and throws away the other five. My explanation is that the clusters differ, so one update is not enough; I did not test that.
 

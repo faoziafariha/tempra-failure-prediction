@@ -3,6 +3,7 @@
 body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Arial,sans-serif}
 main{max-width:900px;margin:auto;padding:40px 20px 60px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0}
+.brand{margin:0 0 10px;font-weight:600;color:var(--soft)}
 h2{margin:44px 0 8px;font-size:24px}
 h3{margin:30px 0 6px;font-size:18px}
 .lead{font-size:18px;color:var(--soft)}

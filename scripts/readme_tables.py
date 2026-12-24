@@ -34,8 +34,8 @@ blocks = {
                       [[name(c)] + [ap(p["results"][m]["average_precision"]) for m in
                                     ("user failure rate", "lgbm, own", "lgbm, pooled", "lgbm, others")]
                        + [diff(p["differences"]["lgbm, others minus lgbm, own"]["average_precision"])] for c, p in R.items()]),
-    "tempra": table(["Cluster", "Own data", "All six", "Other five"],
-                    [[name(c)] + [diff(p["differences"][f"tempra, {t} minus lgbm_history, {t}"]["average_precision"])
+    "sequence": table(["Cluster", "Own data", "All six", "Other five"],
+                    [[name(c)] + [diff(p["differences"][f"sequence, {t} minus lgbm_history, {t}"]["average_precision"])
                                   for t in ("own", "pooled", "others")] for c, p in R.items()]),
     "size": table(["Cluster", "1 GPU", "2-7 GPUs", "8+ GPUs", "8+ GPUs: share of failed GPU-hours"],
                   [[name(c)] + [ap(g["models"]["lgbm, own"]["average_precision"]) + f" ({g['failure_rate']:.3f})" if g["jobs"] else "no jobs"
@@ -183,16 +183,22 @@ scaled = M["mlp"]["attacks"]["scaled"]
 costgap = [R[c]["results"]["cost, own"][k]["value"] for c in ("seren",) for k in (part, stop, skip)]
 TM, fed = P3["transfer_mean"], {k: F[k]["all"]["mean"]["differences"] for k in kinds}
 points = lambda m: f"{100 * m['value']:+.0f} points ({100 * m['interval'][0]:+.0f} to {100 * m['interval'][1]:+.0f})"
+quick = [c for c, e in T.items() if e["models"]["logistic"]["curve"]["days_to_match"] == 1]
+unclear = fed["mlp"]["fedavg minus local"][AP]
+assert unclear["interval"][0] < 0 < unclear["interval"][1]  # the first sentence below says "no clear gain"
 blocks["answer"] = "\n".join([
-    f"- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on "
-    f"{rows[0][1].split(':')[0]} clusters. On {rows[1][1].split(':')[0]}, the cluster needs more than 7 days of its own data to match it.",
+    f"- **An established cluster gains no clear accuracy from federated learning.** For the small neural network, mean average precision (AP) is "
+    f"{ap(mlp['methods']['fedavg'][AP])} with FedAvg and {ap(mlp['methods']['local'][AP])} when each cluster trains alone. FedAvg does match training on pooled data "
+    f"({ap(mlp['methods']['pooled'][AP])}). FedProx does not help.",
+    f"- **The benefit is for a new cluster with little history.** LightGBM trained only on the other organisation beats the user's recent failure rate on AP on "
+    f"{rows[0][1].split(':')[0]} clusters. On {rows[1][1].split(':')[0]}, the cluster needs more than 7 days of its own data to match it. "
+    f"With logistic regression, {listed(quick)} need only one day.",
     f"- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by {points(TM['logistic']['minus_rule'][COST])} on average with "
-    f"logistic regression, and by {points(TM['lgbm']['minus_rule'][COST])} with LightGBM, which is not a clear gain.",
-    f"- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is "
-    f"{ap(mlp['methods']['fedavg'][AP])} with FedAvg, {ap(mlp['methods']['pooled'][AP])} pooled and {ap(mlp['methods']['local'][AP])} local. In GPU-hours caught, FedAvg minus local is "
-    f"{points(fed['logistic']['fedavg minus local'][COST])} for logistic regression and {points(fed['mlp']['fedavg minus local'][COST])} for the network. FedProx does not help.",
+    f"logistic regression, and by {points(TM['lgbm']['minus_rule'][COST])} with LightGBM, which is not a clear gain. FedAvg minus training alone is "
+    f"{points(fed['logistic']['fedavg minus local'][COST])} for logistic regression and {points(fed['mlp']['fedavg minus local'][COST])} for the network.",
     f"- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by {-scaled['mean']['minus_plain_mean_without_attack'][AP]['value']:.2f}. "
-    f"Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs {-M['mlp']['no_attack']['krum']['minus_plain_mean'][AP]['value']:.3f} AP even when nobody attacks.",
+    f"Median or trimmed mean removes almost all of that harm. Krum costs {-M['mlp']['no_attack']['krum']['minus_plain_mean'][AP]['value']:.3f} AP even when nobody attacks. "
+    f"The defences were tested with one attacker, six similar clusters and three simple attacks, so this does not show general robustness.",
 ])
 blocks["rule-check"] = (
     f"The job that crosses the 25% limit is counted in part. Stopping there or skipping it does not rescue the cost model on Seren: "

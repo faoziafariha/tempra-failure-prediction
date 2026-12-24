@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from tempra.acme import chronological, features, moments
+from failbudget.acme import chronological, features, moments
 
 
 def jobs(rows):

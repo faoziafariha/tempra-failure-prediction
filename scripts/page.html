@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The review budget changes which model looks best</title>
+<title>FailBudget: the review budget changes which model looks best</title>
 <meta name="description" content="Predicting costly GPU job failures on six real clusters">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
@@ -11,6 +11,7 @@
 </head>
 <body>
 <main>
+<p class="brand">FailBudget</p>
 <h1>The review budget changes which model looks best</h1>
 <p class="lead">Predicting costly GPU job failures at submission time, on six real clusters from two organisations.</p>
 {{headline}}
@@ -22,13 +23,13 @@
 {{cost}}
 <p>* Kalos: ten jobs hold almost all failed GPU-hours, so draw no cost conclusions from it.</p>
 <h2>Can clusters learn together without sharing logs?</h2>
-<p>Partly. Shared models clearly find more failures than a simple rule. The gain in failed GPU-hours caught is a few points on average, and clear only for logistic regression. These results are exploratory, because the test sets had been viewed before.</p>
+<p>Only partly, and mostly for new clusters. An established cluster gains no clear accuracy. A new cluster with little history can start from a shared model that finds more failures than a simple rule, though it catches only a few points more failed GPU-hours. These results are exploratory, because the test sets had been viewed before.</p>
 {{answer}}
 <h3>Trained on one organisation, tested on the other</h3>
 <p>LightGBM, average precision. "Later data" marks tests where 2023 jobs predict 2020 jobs.</p>
 {{transfer}}
 <h3>One malicious cluster</h3>
-<p>Change in average precision on the five honest clusters, against a plain average with no attacker.</p>
+<p>Change in average precision on the five honest clusters, against a plain average with no attacker. The defences were tested with one attacker, six similar clusters and three simple attacks. This does not show general robustness.</p>
 {{attacks}}
 <h2>Limits</h2>
 <ul>

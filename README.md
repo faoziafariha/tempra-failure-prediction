@@ -1,4 +1,4 @@
-# TEMPRA
+# FailBudget
 
 **The review budget changes which model looks best.** Six real GPU clusters, 2 million jobs, and one question: can clusters jointly predict the failures that cost the most GPU-hours, without sharing their logs?
 
@@ -16,13 +16,13 @@ Averages over five clusters; Kalos is left out because ten jobs hold 98% of its 
 
 ## Can clusters do this together?
 
-Partly. Shared models clearly find more failures than a simple rule. The gain in failed GPU-hours caught is a few points on average, and clear only for logistic regression.
+Only partly, and mostly for new clusters. An established cluster gains no clear accuracy. A new cluster with little history can start from a shared model that finds more failures than a simple rule, though it catches only a few points more failed GPU-hours.
 
 <!-- answer -->
-- **Sharing helps a new cluster find failures.** LightGBM trained only on the other organisation beats the user's recent failure rate on average precision (AP) on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it.
-- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain.
-- **Federated training matches pooled training, but adds little over training alone.** For the small neural network, mean AP is 0.696 with FedAvg, 0.696 pooled and 0.703 local. In GPU-hours caught, FedAvg minus local is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network. FedProx does not help.
-- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm at almost no cost. Krum costs 0.026 AP even when nobody attacks.
+- **An established cluster gains no clear accuracy from federated learning.** For the small neural network, mean average precision (AP) is 0.696 with FedAvg and 0.703 when each cluster trains alone. FedAvg does match training on pooled data (0.696). FedProx does not help.
+- **The benefit is for a new cluster with little history.** LightGBM trained only on the other organisation beats the user's recent failure rate on AP on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it. With logistic regression, Saturn and Uranus need only one day.
+- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain. FedAvg minus training alone is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network.
+- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm. Krum costs 0.026 AP even when nobody attacks. The defences were tested with one attacker, six similar clusters and three simple attacks, so this does not show general robustness.
 <!-- /answer -->
 
 > **Phase 3 (transfer, federated training, attacks) is exploratory.** The test sets had already been viewed in phase 2, so it can suggest conclusions but not confirm them. The plan and success criteria were committed before any run, with one later change recorded there: [docs/phase3-plan.md](docs/phase3-plan.md).
@@ -106,7 +106,7 @@ Averaged over clusters (Kalos left out of the cost columns). This average was ad
 | Logistic regression | +0.041 (+0.030 to +0.063) | -0.001 (-0.018 to +0.011) | +7 (+2 to +11) | +3 (+0 to +6) |
 <!-- /transfer-mean -->
 
-How many days of its own data does a new cluster need to match the transferred model on average precision (within 0.01, and for every longer window)?
+How many days of its own data does a new cluster need to match the transferred model on average precision (within 0.01, and for every longer window)? The answer depends on the model: with logistic regression, some clusters need only one day (last column).
 
 <!-- days -->
 | Test cluster | Transferred | 1 day | 3 days | 7 days | 14 days | 30 days | Days to match | Days to match, logistic |
@@ -149,7 +149,7 @@ Mean average precision / failed GPU-hours caught at the 25% budget. LightGBM can
 
 ### One malicious cluster
 
-Change in average precision on the five honest clusters, against a plain average with no attacker. Each cluster takes a turn as the attacker.
+Change in average precision on the five honest clusters, against a plain average with no attacker. Each cluster takes a turn as the attacker. The defences were tested with one attacker, six similar clusters and three simple attacks. This does not show general robustness.
 
 <!-- attacks -->
 | Model | Aggregation | Nobody attacks | Label flipping | Scaled update | Costly-failure flipping |
@@ -236,7 +236,7 @@ The loader was removed. The audit and check are in [docs/asi-day0-audit.json](do
 - Phase 3 is exploratory: its test sets had been viewed in phase 2.
 - With two Acme clusters, training on Acme alone has only two clients. Treat Acme to Helios as weak evidence.
 - The learning curve trains once on early data and is tested months later. A model retrained every week would do better.
-- Attack results cover one attacker among six equally weighted clients and assume honest scaling statistics. Krum needs at least 2f + 3 clients, so two attackers were not tested with it.
+- Attack results cover one attacker, six similar and equally weighted clusters and three simple attacks, and assume honest scaling statistics. They do not show general robustness. Krum needs at least 2f + 3 clients, so two attackers were not tested with it.
 - Nothing here gives formal privacy: model updates can leak information, and no secure aggregation or differential privacy was used.
 - The Helios clusters share many user IDs (counts in the results file), so "the other five" is not a fully unseen population for them.
 - The data is from 2020 and 2023. Testing on Helios with Acme in the training set uses later data to predict earlier jobs.
@@ -257,18 +257,20 @@ pytest -q
 git clone --depth 1 https://github.com/InternLM/AcmeTrace.git data/AcmeTrace
 git clone --depth 1 https://github.com/S-Lab-System-Group/HeliosData.git data/HeliosData
 unzip data/HeliosData/data.zip -d data/HeliosData
-python -m tempra.clusters --models logistic lgbm cost lgbm_history tempra --report docs/cluster-results.json
-python -m tempra.federated --run A B C
-python -m tempra.federated --report docs/phase3-results.json
+python -m failbudget.clusters --models logistic lgbm cost lgbm_history sequence --report docs/cluster-results.json
+python -m failbudget.federated --run A B C
+python -m failbudget.federated --report docs/phase3-results.json
 python scripts/budget_curves.py
 python scripts/readme_tables.py
 ```
 
 The sequence model takes a few hours on a laptop CPU and phase 3 takes under two. Finished fits are cached in `runs/`. The last script writes every table, the figure and the page in `web/` from the results files.
 
-`python -m tempra.acme --data data/AcmeTrace/data/job_trace` reproduces the earlier two-cluster benchmark, including its FedAvg baseline ([docs/acme-results.json](docs/acme-results.json)). It also uses job type, so its numbers differ slightly.
+`python -m failbudget.acme --data data/AcmeTrace/data/job_trace` reproduces the earlier two-cluster benchmark, including its FedAvg baseline ([docs/acme-results.json](docs/acme-results.json)). It also uses job type, so its numbers differ slightly.
 
 ## Provenance
+
+This project began as TEMPRA, a sequence model that was later dropped.
 
 The first version was built with OpenAI Codex assistance; the real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude. The portfolio owner should review the code and be able to explain every design choice before presenting it.
 

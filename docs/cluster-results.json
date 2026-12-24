@@ -634,7 +634,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.7408311119884115,
       "interval": [
@@ -1240,7 +1240,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.7491180200438249,
       "interval": [
@@ -1846,7 +1846,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.7439277139705296,
       "interval": [
@@ -2555,7 +2555,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.7625186274716289,
         "interval": [
@@ -3055,7 +3055,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.7649681442213873,
         "interval": [
@@ -3555,7 +3555,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.7590217736266484,
         "interval": [
@@ -4262,7 +4262,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.7984947809340253,
         "interval": [
@@ -4762,7 +4762,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.7968636762594808,
         "interval": [
@@ -5262,7 +5262,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.7859518182520628,
         "interval": [
@@ -5969,7 +5969,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.5954989732983645,
         "interval": [
@@ -6469,7 +6469,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.6041826745426347,
         "interval": [
@@ -6969,7 +6969,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.6102281271029951,
         "interval": [
@@ -7786,7 +7786,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": 0.009268961259632724,
       "interval": [
@@ -7886,7 +7886,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": -0.003722592536255953,
       "interval": [
@@ -8086,7 +8086,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": 0.015098769999478456,
       "interval": [
@@ -8186,7 +8186,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": 0.0028000877338157926,
       "interval": [
@@ -8386,7 +8386,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": 0.018263131701656055,
       "interval": [
@@ -8486,7 +8486,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": 0.017557975389657865,
       "interval": [
@@ -10217,7 +10217,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.8816512385889134,
       "interval": [
@@ -10823,7 +10823,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.8557412013674512,
       "interval": [
@@ -11429,7 +11429,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.8459033336942552,
       "interval": [
@@ -12138,7 +12138,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.8945605274492768,
         "interval": [
@@ -12638,7 +12638,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.8496380268762906,
         "interval": [
@@ -13138,7 +13138,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.8378534895469999,
         "interval": [
@@ -13848,7 +13848,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.8726954201695026,
         "interval": [
@@ -14348,7 +14348,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.9280954576701221,
         "interval": [
@@ -14848,7 +14848,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.9224736890277091,
         "interval": [
@@ -15665,7 +15665,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": 0.03168108529422187,
       "interval": [
@@ -15765,7 +15765,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": -0.008817631040726637,
       "interval": [
@@ -15965,7 +15965,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": -0.02274462716193748,
       "interval": [
@@ -16065,7 +16065,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": -0.008045484456862373,
       "interval": [
@@ -16265,7 +16265,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": -0.02974179677272193,
       "interval": [
@@ -16365,7 +16365,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": -0.01632766905544225,
       "interval": [
@@ -18096,7 +18096,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.9637350575732949,
       "interval": [
@@ -18702,7 +18702,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.9645552213930437,
       "interval": [
@@ -19308,7 +19308,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.9637583573639835,
       "interval": [
@@ -20017,7 +20017,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.9840780696216515,
         "interval": [
@@ -20517,7 +20517,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.984779396615854,
         "interval": [
@@ -21017,7 +21017,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.9845256217471562,
         "interval": [
@@ -21724,7 +21724,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.4850145413380434,
         "interval": [
@@ -22224,7 +22224,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.5007597413450555,
         "interval": [
@@ -22724,7 +22724,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.47567685353758,
         "interval": [
@@ -23431,7 +23431,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.5737452835255387,
         "interval": [
@@ -23931,7 +23931,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.568809669173821,
         "interval": [
@@ -24431,7 +24431,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.5604717830125846,
         "interval": [
@@ -25248,7 +25248,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": 0.002048986461775315,
       "interval": [
@@ -25348,7 +25348,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": 0.00024117490276120979,
       "interval": [
@@ -25548,7 +25548,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": 0.0013016723176623168,
       "interval": [
@@ -25648,7 +25648,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": -0.0005819742833071961,
       "interval": [
@@ -25848,7 +25848,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": 0.0013423160030082704,
       "interval": [
@@ -25948,7 +25948,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": -0.0010339796653653366,
       "interval": [
@@ -27679,7 +27679,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.5323751126290218,
       "interval": [
@@ -28285,7 +28285,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.5147146649384214,
       "interval": [
@@ -28891,7 +28891,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.5074261590444021,
       "interval": [
@@ -29600,7 +29600,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.5520924152486526,
         "interval": [
@@ -30100,7 +30100,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.5323897967726728,
         "interval": [
@@ -30600,7 +30600,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.5240883649067726,
         "interval": [
@@ -31307,7 +31307,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.509591299661292,
         "interval": [
@@ -31807,7 +31807,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.4974200990031042,
         "interval": [
@@ -32307,7 +32307,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.4901207461522235,
         "interval": [
@@ -33014,7 +33014,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.49152025060366317,
         "interval": [
@@ -33514,7 +33514,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.49201967782014905,
         "interval": [
@@ -34014,7 +34014,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.48999677107639505,
         "interval": [
@@ -34831,7 +34831,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": 0.01239362049206627,
       "interval": [
@@ -34931,7 +34931,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": -0.00406592524145466,
       "interval": [
@@ -35131,7 +35131,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": 0.0014816044088408198,
       "interval": [
@@ -35231,7 +35231,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": -0.01422584706139074,
       "interval": [
@@ -35431,7 +35431,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": -0.002128626066696393,
       "interval": [
@@ -35531,7 +35531,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": -0.010990789840972903,
       "interval": [
@@ -37262,7 +37262,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.4903573019004673,
       "interval": [
@@ -37868,7 +37868,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.49045842977387516,
       "interval": [
@@ -38474,7 +38474,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.5079751937384512,
       "interval": [
@@ -39183,7 +39183,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.44274032588589546,
         "interval": [
@@ -39683,7 +39683,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.44102136900646105,
         "interval": [
@@ -40183,7 +40183,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.46299925866705066,
         "interval": [
@@ -40890,7 +40890,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.6290898265651422,
         "interval": [
@@ -41390,7 +41390,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.6260356133479492,
         "interval": [
@@ -41890,7 +41890,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.6329583205960492,
         "interval": [
@@ -42597,7 +42597,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.47261347588592795,
         "interval": [
@@ -43097,7 +43097,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.47817962383912965,
         "interval": [
@@ -43597,7 +43597,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.48272603025799216,
         "interval": [
@@ -44414,7 +44414,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": 0.014087571551332778,
       "interval": [
@@ -44514,7 +44514,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": 0.01672958731092089,
       "interval": [
@@ -44714,7 +44714,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": 0.003053140048692171,
       "interval": [
@@ -44814,7 +44814,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": -0.0037561642461035327,
       "interval": [
@@ -45014,7 +45014,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": 0.02570480297918526,
       "interval": [
@@ -45114,7 +45114,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": 0.018634899476574207,
       "interval": [
@@ -46845,7 +46845,7 @@
      },
      "seeds": 3
     },
-    "tempra, own": {
+    "sequence, own": {
      "average_precision": {
       "value": 0.6060987083695097,
       "interval": [
@@ -47451,7 +47451,7 @@
      },
      "seeds": 3
     },
-    "tempra, pooled": {
+    "sequence, pooled": {
      "average_precision": {
       "value": 0.6312674655065729,
       "interval": [
@@ -48057,7 +48057,7 @@
      },
      "seeds": 3
     },
-    "tempra, others": {
+    "sequence, others": {
      "average_precision": {
       "value": 0.6342053311630352,
       "interval": [
@@ -48766,7 +48766,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.5748279451177689,
         "interval": [
@@ -49266,7 +49266,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.6068167166758657,
         "interval": [
@@ -49766,7 +49766,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.6076600265332891,
         "interval": [
@@ -50473,7 +50473,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.5787822056901247,
         "interval": [
@@ -50973,7 +50973,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.5837159908428792,
         "interval": [
@@ -51473,7 +51473,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.5879310567530939,
         "interval": [
@@ -52180,7 +52180,7 @@
         ]
        }
       },
-      "tempra, own": {
+      "sequence, own": {
        "average_precision": {
         "value": 0.6906849772077637,
         "interval": [
@@ -52680,7 +52680,7 @@
         ]
        }
       },
-      "tempra, pooled": {
+      "sequence, pooled": {
        "average_precision": {
         "value": 0.7061042095389517,
         "interval": [
@@ -53180,7 +53180,7 @@
         ]
        }
       },
-      "tempra, others": {
+      "sequence, others": {
        "average_precision": {
         "value": 0.7080862702629024,
         "interval": [
@@ -53997,7 +53997,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm, own": {
+    "sequence, own minus lgbm, own": {
      "average_precision": {
       "value": -0.021539250872477878,
       "interval": [
@@ -54097,7 +54097,7 @@
       ]
      }
     },
-    "tempra, own minus lgbm_history, own": {
+    "sequence, own minus lgbm_history, own": {
      "average_precision": {
       "value": -0.0216943285182305,
       "interval": [
@@ -54297,7 +54297,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm, pooled": {
+    "sequence, pooled minus lgbm, pooled": {
      "average_precision": {
       "value": -0.004935628503635159,
       "interval": [
@@ -54397,7 +54397,7 @@
       ]
      }
     },
-    "tempra, pooled minus lgbm_history, pooled": {
+    "sequence, pooled minus lgbm_history, pooled": {
      "average_precision": {
       "value": -0.012081354442291858,
       "interval": [
@@ -54597,7 +54597,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm, others": {
+    "sequence, others minus lgbm, others": {
      "average_precision": {
       "value": -0.0011093454063332286,
       "interval": [
@@ -54697,7 +54697,7 @@
       ]
      }
     },
-    "tempra, others minus lgbm_history, others": {
+    "sequence, others minus lgbm_history, others": {
      "average_precision": {
       "value": -0.00978148886016772,
       "interval": [

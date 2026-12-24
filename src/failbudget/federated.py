@@ -2,8 +2,8 @@
 
 The plan, including what counts as success, is in docs/phase3-plan.md and was committed before any run.
 
-  python -m tempra.federated --run A B C                       # fits are cached in runs/phase3
-  python -m tempra.federated --report docs/phase3-results.json
+  python -m failbudget.federated --run A B C                       # fits are cached in runs/phase3
+  python -m failbudget.federated --report docs/phase3-results.json
 """
 import argparse
 import json
@@ -310,7 +310,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", nargs="*", default=[], choices=["A", "B", "C"])
     parser.add_argument("--folder", default="runs/phase3")
-    parser.add_argument("--cache", default="runs/clusters", help="arrays and fits written by tempra.clusters")
+    parser.add_argument("--cache", default="runs/clusters", help="arrays and fits written by failbudget.clusters")
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--report", help="write the scored results to this JSON file")
     args = parser.parse_args()

@@ -14,7 +14,7 @@ class CausalBlock(nn.Module):
         return F.relu(self.conv(F.pad(x, (self.padding, 0))) + self.skip(x))
 
 
-class TEMPRA(nn.Module):
+class SequenceModel(nn.Module):
     """Aligned sequences: resources [B,T,channels], events [B,T].
 
     `mask` marks real steps when histories are shorter than T; `static` [B,static] describes the new job.

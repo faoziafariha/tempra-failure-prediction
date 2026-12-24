@@ -4,8 +4,8 @@ import pytest
 import torch
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from tempra.clusters import CLUSTERS, Cluster, day_draws, evaluate, fit_tempra, histories, load, ranked, report_cluster, training_sets, within_budget
-from tempra.model import TEMPRA
+from failbudget.clusters import CLUSTERS, Cluster, day_draws, evaluate, fit_sequence, histories, load, ranked, report_cluster, training_sets, within_budget
+from failbudget.model import SequenceModel
 
 
 def random_jobs(n=300, seed=0):
@@ -82,7 +82,7 @@ def test_helios_loader(tmp_path):
 
 def test_masked_model_ignores_padding_and_accepts_no_history():
     torch.manual_seed(0)
-    model = TEMPRA(channels=4, tokens=4, static=3).eval()
+    model = SequenceModel(channels=4, tokens=4, static=3).eval()
     x, e, mask = torch.randn(2, 20, 4), torch.ones(2, 20, dtype=torch.long), torch.ones(2, 20, dtype=torch.bool)
     mask[0, :15] = mask[1] = False
     out, weights = model(x, e, torch.randn(2, 3), mask)
@@ -100,9 +100,9 @@ def test_report_survives_an_empty_size_group(tmp_path):
     assert "lgbm, own minus user failure rate" in part["differences"]
 
 
-def test_tempra_fit_is_reproducible():
+def test_sequence_fit_is_reproducible():
     data = {"a": Cluster(random_jobs(600))}  # small, so kept in memory
-    runs = [fit_tempra(data, ["a"], 0, steps=4, batch=32, every=2)("a", data["a"].split[2]) for _ in range(2)]
+    runs = [fit_sequence(data, ["a"], 0, steps=4, batch=32, every=2)("a", data["a"].split[2]) for _ in range(2)]
     np.testing.assert_allclose(runs[0], runs[1], atol=1e-6)
 
 

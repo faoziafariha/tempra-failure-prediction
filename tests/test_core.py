@@ -2,16 +2,16 @@ import json
 import numpy as np
 import pytest
 import torch
-from tempra.data import fit_scaler, load_jsonl, split
+from failbudget.data import fit_scaler, load_jsonl, split
 from fixture_data import synthetic, write_jsonl
-from tempra.model import TEMPRA, CausalBlock
-from tempra.policy import recommend
-from tempra.cli import infer, load_model, main
+from failbudget.model import SequenceModel, CausalBlock
+from failbudget.policy import recommend
+from failbudget.cli import infer, load_model, main
 
 
 def test_model_backward_and_attention():
     torch.manual_seed(1)
-    model = TEMPRA()
+    model = SequenceModel()
     logits, weights = model(torch.randn(4, 32, 2), torch.zeros(4, 32, dtype=torch.long))
     assert logits.shape == (4,) and weights.shape == (4, 32)
     torch.testing.assert_close(weights.sum(1), torch.ones(4))
@@ -95,11 +95,11 @@ def test_horizon_purge():
 
 def test_cli_train_reload_predict(tmp_path, monkeypatch):
     write_jsonl(tmp_path / 'fixture.jsonl', synthetic())
-    monkeypatch.setattr('sys.argv', ['tempra', 'train', '--data', str(tmp_path / 'fixture.jsonl'), '--epochs', '1', '--output', str(tmp_path)])
+    monkeypatch.setattr('sys.argv', ['failbudget', 'train', '--data', str(tmp_path / 'fixture.jsonl'), '--epochs', '1', '--output', str(tmp_path)])
     main()
     report = json.loads((tmp_path / 'metrics.json').read_text())
     assert report['dataset'] == 'prepared-jsonl'
-    assert sum(map(sum, report['tempra']['confusion_matrix'])) == report['partitions']['test']
+    assert sum(map(sum, report['sequence']['confusion_matrix'])) == report['partitions']['test']
     model, checkpoint = load_model(tmp_path / 'model.pt')
     data = synthetic()
     output = infer(model, checkpoint, data['resources'][0], data['events'][0])

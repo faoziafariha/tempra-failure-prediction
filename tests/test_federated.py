@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 import torch
 
-from tempra.clusters import Cluster, day_draws, evaluate
-from tempra.federated import CLUSTERS, aggregate, average, first_days, fit_network, poison, score, tasks, train
+from failbudget.clusters import Cluster, day_draws, evaluate
+from failbudget.federated import CLUSTERS, aggregate, average, first_days, fit_network, poison, score, tasks, train
 from test_clusters import random_jobs
 
 
