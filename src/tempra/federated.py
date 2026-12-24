@@ -265,6 +265,13 @@ def report(folder, cache):
                 transferred_minus_own=show(moved - own),
                 own_full_matches=bool(own[0][0] >= moved[0][0] - .01),
                 curve=curves["days"], curve_as_planned=curves["days0"])
+    out["transfer_mean"] = {}
+    for m in ("lgbm", "logistic"):
+        moved = {c: transfer[m, "acme" if c in HELIOS else "helios"][c] for c in CLUSTERS}
+        mean = {k: average({c: base[c][k] for c in CLUSTERS}, CLUSTERS) for k in ("user failure rate", f"{m}, own")}
+        here = average(moved, CLUSTERS)
+        out["transfer_mean"][m] = dict(transferred=show(here), minus_rule=show(here - mean["user failure rate"]),
+                                       minus_own=show(here - mean[f"{m}, own"]))
     mu = out["mu"]["chosen"]
     for kind in KINDS:
         local = {c: load(folder, "net", kind, "local", c, 0.)[c] for c in CLUSTERS}
