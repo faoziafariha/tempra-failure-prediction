@@ -268,10 +268,12 @@ The sequence model takes a few hours on a laptop CPU and phase 3 takes under two
 
 `python -m failbudget.acme --data data/AcmeTrace/data/job_trace` reproduces the earlier two-cluster benchmark, including its FedAvg baseline ([docs/acme-results.json](docs/acme-results.json)). It also uses job type, so its numbers differ slightly.
 
-## Provenance
+## Contributors
+
+- **Faozia Fariha:** all contributions, with the AI assistance described below.
+
+**AI assistance:** the first version was built with OpenAI Codex. The real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude (Anthropic). The contributor should review the code and be able to explain every design choice before presenting it.
 
 This project began as TEMPRA, a sequence model that was later dropped.
-
-The first version was built with OpenAI Codex assistance; the real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude. The portfolio owner should review the code and be able to explain every design choice before presenting it.
 
 Code: [MIT](LICENSE). Datasets keep their own terms; cite the NSDI'24 and SC'21 papers when using them.
