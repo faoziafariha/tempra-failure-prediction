@@ -1,6 +1,6 @@
 # Interview guide
 
-**60 seconds:** "Failure predictors are usually scored on how many failures they catch. On real GPU traces from two LLM clusters, I found that a classifier with an AUC of 0.87 catches only about 2% of the GPU-hours spent on failed jobs, because 1% of failures hold 90% of the cost. I also compared local, pooled and federated training. My next step is telling apart the large jobs that fail from the large jobs that succeed, using the 2026 Alibaba trace."
+**60 seconds:** "I predict, when a GPU job is submitted, whether it will fail, on six real clusters from two organisations. The main lesson is about measurement: if you review the top 10% of jobs, a good classifier misses the expensive failures, but if every model may flag the same share of GPU-hours, it beats a model trained on cost on four of the six clusters. A simple rule, the user's recent failure rate, does about as well on cost. My next step is federated training: can five clusters help a sixth without sharing logs?"
 
 Say "I" only for work you have reviewed and can explain.
 
@@ -10,8 +10,8 @@ Say "I" only for work you have reviewed and can explain.
 
 **Does federated learning help?** It nearly matches pooled data. It does not clearly beat local training here, and two clients is a small study.
 
-**Didn't the cost model solve it?** No. It flags jobs holding 88% of all GPU-hours, so it mostly finds large jobs.
+**Didn't the cost model solve it?** No. It mostly finds large jobs. Given the same GPU-hour budget, it catches clearly fewer failed GPU-hours than the plain classifier on four of six clusters.
 
-**Why is the neural network needed?** On this data it is not clearly better than LightGBM or logistic regression. It is needed for federated averaging, and the temporal model needs the hourly data in the ASI trace.
+**Why is the neural network needed?** For accuracy, it is not: TEMPRA does not reliably beat LightGBM given the same history, so it was dropped. A small network is needed only for federated averaging.
 
 **Is a failed GPU-hour a wasted one?** Not always. Checkpointed work survives, and the trace does not record it.

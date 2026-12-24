@@ -2,8 +2,8 @@
 
 **Purpose:** research on GPU job failure prediction. Not for controlling a cluster.
 
-**Evaluated:** LightGBM, logistic regression and a small MLP (local, pooled, FedAvg) on AcmeTrace, March-August 2023. Results: `docs/acme-results.json`.
+**Evaluated:** LightGBM, logistic regression and the TEMPRA sequence model on six clusters from AcmeTrace (2023) and Helios (2020). Results: `docs/cluster-results.json`. An earlier two-cluster run with a small MLP and FedAvg is in `docs/acme-results.json`.
 
-**Not yet evaluated on real data:** the TEMPRA temporal model (`model.py`). It awaits windows from the Alibaba ASI 2026 trace.
+**Not recommended:** the TEMPRA sequence model. It does not reliably beat LightGBM given the same job history.
 
-**Known risks:** scores follow user history and may treat users unevenly; failure labels mix user errors and infrastructure faults; ranking by failure probability misses costly failures; probabilities have not been checked for calibration; performance shifts over time and between clusters.
+**Known risks:** scores follow user history and may treat users unevenly; failure labels mix user errors and infrastructure faults; ranking by failure probability misses costly failures when the review limit is a number of jobs; probabilities have not been checked for calibration; performance shifts over time and between clusters.

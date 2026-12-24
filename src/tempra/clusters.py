@@ -266,6 +266,8 @@ def evaluate(p_seeds, y, hours, counts, index):
         part[order] = ((BUDGET * spent[-1] - spent + hours[order]) / np.maximum(hours[order], 1e-12)).clip(0, 1)
         with np.errstate(invalid="ignore", divide="ignore"):
             out["failed_gpu_hours_equal_budget"] = counts @ np.bincount(index, hours * y * part, counts.shape[1]) / lost
+        out["jobs_flagged_equal_budget"] = (counts @ np.bincount(index, part, counts.shape[1])
+                                            / (counts @ np.bincount(index, minlength=counts.shape[1])))
         runs.append(out)
     return {k: np.mean([r[k] for r in runs], axis=0) for k in runs[0]}
 
@@ -323,6 +325,7 @@ PAIRS = [("lgbm, pooled", "lgbm, own"), ("lgbm, others", "lgbm, own"), ("lgbm, o
          ("lgbm, own", "user failure rate"), ("lgbm, others", "user failure rate")] + [
     (a, b) for t in TRAINING for a, b in ((f"tempra, {t}", f"lgbm, {t}"), (f"tempra, {t}", f"lgbm_history, {t}"),
                                           (f"lgbm_history, {t}", f"lgbm, {t}"))] + [
+    (f"lgbm, {t}", f"cost, {t}") for t in TRAINING] + [
     (f"{m}, {t}", "most GPUs first") for m in ("cost", "lgbm x GPUs") for t in TRAINING]
 
 
@@ -355,7 +358,7 @@ def report_cluster(name, folder, acme, helios):
                              for a, b in PAIRS if a in draws and b in draws}), set(c.users.tolist())
 
 
-def report(folder, acme, helios, workers=3):
+def report(folder, acme, helios, workers=6):
     with ProcessPoolExecutor(workers) as pool:
         jobs = {c: pool.submit(report_cluster, c, folder, acme, helios) for c in CLUSTERS}
         parts = {c: j.result() for c, j in jobs.items()}

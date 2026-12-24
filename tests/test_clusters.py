@@ -53,6 +53,7 @@ def test_cost_shares():
     assert out["failed_gpu_hours_top5pct"][0] == pytest.approx(.2) and out["all_gpu_hours_top10pct"][0] == pytest.approx(.2)
     # Budget = 25 of 100 GPU-hours: job 0 (failed, 10h), job 1 (fine, 10h), then half of job 4 (failed, 10h).
     assert out["failed_gpu_hours_equal_budget"][0] == pytest.approx(15 / 50)
+    assert out["jobs_flagged_equal_budget"][0] == pytest.approx(4.5 / 20)  # jobs 2 and 3 used no GPU time
 
 
 def test_others_never_contains_the_target():
