@@ -39,3 +39,11 @@ Written and committed before any phase 3 model was trained. **Phase 3 is explora
 - The last round is used, because a malicious client could also lie about validation scores. Scaling statistics are assumed honest; attacks on them are not studied.
 - **Cost of a defence:** the same aggregation with no attacker, minus the plain mean with no attacker, on the same clusters.
 - **Success:** an attack is "harmful" if it lowers mean honest AP by at least 0.02, or cost at 25% by at least 5 points, with an interval that excludes zero. A defence "works" if it wins back at least half of that loss and costs less than 0.01 AP when nobody attacks.
+
+## Change made during the run
+
+Recorded before any phase 3 test score was looked at.
+
+- **Problem:** the learning curve counted days from each cluster's first *submitted* job. The Helios traces begin with a few long jobs submitted before regular logging, so their first 1, 3 and 7 days contain no finished job and the run stopped with an error.
+- **Change:** the clock now starts at the first *finished* job, for all six clusters. The original clock is still run and reported as `curve_as_planned`; a window with no finished job has no model and scores as a constant prediction.
+- Nothing else in the plan changed.

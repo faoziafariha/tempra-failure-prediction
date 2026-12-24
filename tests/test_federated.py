@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 import torch
@@ -50,7 +52,7 @@ def test_strong_prox_keeps_the_model_near_its_start():
 def test_first_days_use_only_finished_jobs():
     c = Cluster(random_jobs(2000).assign(submit_s=lambda d: d.submit_s * 200, end_s=lambda d: d.submit_s + d.duration))
     rows, fit, stop = first_days(c, 3)
-    cut = c.submit.min() + 3 * 86400
+    cut = c.end.min() + 3 * 86400
     assert len(rows) and (c.submit[rows] < cut).all() and (c.end[rows] < cut).all()
     assert c.end[fit].max() < c.submit[stop].min()
     with pytest.raises(ValueError):
@@ -85,3 +87,11 @@ def test_scaling_and_checkpoints_never_read_test_rows():
 def test_task_count_matches_the_plan():
     names = tasks(["C"], None)
     assert len(names) == len(set(names)) == 2 * 3 * 4 * (1 + 3 * 6)
+
+
+def test_clock_starts_at_first_finished_job():
+    day = 86400
+    c = SimpleNamespace(submit=np.array([0, 10, 11, 12]) * day, end=np.array([14, 11, 12, 13]) * day, test=np.array([3]))
+    assert all(len(v) == 0 for v in first_days(c, 1, "days0"))  # nothing had finished: no data, no crash
+    c.submit[3] = 20 * day
+    assert len(first_days(c, 2)[0]) == 2

@@ -113,18 +113,22 @@ def fit_network(data, members, kind, seed, pooled=False, select=True, attacker=N
     return lambda c, rows: output(model, scale(c, rows)), best
 
 
-def first_days(c, days):
-    """Jobs submitted and finished within the first `days` days: (fitting part, last 20% for early stopping)."""
-    cut = c.submit.min() + days * 86400
+def first_days(c, days, clock="days"):
+    """Jobs submitted and finished in the first `days` days: (all, fitting part, last 20% for early stopping).
+    The clock starts at the first finished job ("days") or, as first planned, the first submitted one ("days0").
+    Helios begins with a few long jobs from before regular logging, so "days0" can hold no finished job."""
+    cut = (c.end if clock == "days" else c.submit).min() + days * 86400
     if cut > c.submit[c.test].min():
         raise ValueError("Window reaches the test period")
     rows = np.flatnonzero((c.submit < cut) & (c.end < cut))
+    if not len(rows):
+        return rows, rows, rows
     edge = c.submit[rows[int(len(rows) * .8)]]
     return rows, rows[(c.submit[rows] < edge) & (c.end[rows] < edge)], rows[c.submit[rows] >= edge]
 
 
-def fit_days(c, model, days, seed):
-    rows, fit, stop = first_days(c, days)
+def fit_days(c, model, days, seed, clock="days"):
+    rows, fit, stop = first_days(c, days, clock)
     if len(np.unique(c.y[rows])) < 2:
         return lambda x: np.zeros(len(x))
     if model == "logistic":
@@ -162,7 +166,7 @@ def tasks(parts, mu):
         for model in ("lgbm", "logistic"):
             for seed in SEEDS if model == "lgbm" else (0,):
                 out += [("transfer", model, org, seed) for org in ORGS]
-                out += [("days", model, c, d, seed) for c in CLUSTERS for d in DAYS]
+                out += [(clock, model, c, d, seed) for clock in ("days", "days0") for c in CLUSTERS for d in DAYS]
     if "mu" in parts:
         out += [("mu", kind, m) for kind in KINDS for m in MUS]
     if "B" in parts:
@@ -191,10 +195,10 @@ def run(task, folder, cache):
         _, model, org, seed = task
         members, targets = list(ORGS[org]), [c for c in CLUSTERS if c not in ORGS[org]]
         predict = fit_logistic(data, members) if model == "logistic" else fit_trees(data, members, seed, "lgbm", 2)
-    elif task[0] == "days":
-        _, model, c, days, seed = task
-        fitted, targets = fit_days(data[c], model, days, seed), [c]
-        predict, extra = (lambda name, rows: fitted(rows)), dict(jobs=len(first_days(data[c], days)[0]))
+    elif task[0] in ("days", "days0"):
+        clock, model, c, days, seed = task
+        fitted, targets = fit_days(data[c], model, days, seed, clock), [c]
+        predict, extra = (lambda name, rows: fitted(rows)), dict(jobs=len(first_days(data[c], days, clock)[0]))
     elif task[0] == "mu":
         _, extra["validation"] = fit_network(data, list(CLUSTERS), task[1], 0, mu=task[2])
         targets = []
@@ -248,15 +252,19 @@ def report(folder, cache):
                                   user_failure_rate=show(base[c]["user failure rate"]), models={})
         for m in ("lgbm", "logistic"):
             moved, own = transfer[m, org][c], base[c][f"{m}, own"]
-            curve = {d: load(folder, "days", m, c, d)[c] for d in DAYS}
-            jobs = {d: int(np.load(next(Path(folder).glob(f"days-{m}-{c}-{d}-0.npz")))["jobs"]) for d in DAYS}
-            near = [curve[d][0][0] >= moved[0][0] - .01 for d in DAYS]
-            match = [d for i, d in enumerate(DAYS) if all(near[i:])]
+            curves = {}
+            for clock in ("days", "days0"):
+                curve = {d: load(folder, clock, m, c, d)[c] for d in DAYS}
+                near = [curve[d][0][0] >= moved[0][0] - .01 for d in DAYS]
+                match = [d for i, d in enumerate(DAYS) if all(near[i:])]
+                jobs = {d: int(np.load(Path(folder) / f"{clock}-{m}-{c}-{d}-0.npz")["jobs"]) for d in DAYS}
+                curves[clock] = dict(days_to_match=match[0] if match else None, windows={
+                    d: dict(jobs=jobs[d], score=show(curve[d]), minus_transferred=show(curve[d] - moved)) for d in DAYS})
             out["transfer"][c]["models"][m] = dict(
                 transferred=show(moved), own=show(own), transferred_minus_rule=show(moved - base[c]["user failure rate"]),
-                transferred_minus_own=show(moved - own), days_to_match=match[0] if match else None,
+                transferred_minus_own=show(moved - own),
                 own_full_matches=bool(own[0][0] >= moved[0][0] - .01),
-                curve={d: dict(jobs=jobs[d], score=show(curve[d]), minus_transferred=show(curve[d] - moved)) for d in DAYS})
+                curve=curves["days"], curve_as_planned=curves["days0"])
     mu = out["mu"]["chosen"]
     for kind in KINDS:
         local = {c: load(folder, "net", kind, "local", c, 0.)[c] for c in CLUSTERS}
