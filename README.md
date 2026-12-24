@@ -1,117 +1,88 @@
 # TEMPRA
 
-**Predict task failures from resource histories and task events, then provide operator recommendations.**
+**Predicting GPU job failures on real production traces, and measuring whether the predictions catch the failures that cost the most.**
 
-**[Try the public live demo](https://tempra-failure-prediction.vercel.app)** · [Browser demo and deployment guide](docs/web-demo.md)
+## Main finding
 
-The Vercel-hosted demo runs the trained synthetic model in your browser. Explore 100 task windows, inspect resource charts and attention, try custom JSON inputs, and download predictions. No login or Python setup is needed. Inputs stay in your browser.
+On 470,494 real GPU jobs from two LLM-training clusters, a standard failure classifier looks strong but catches almost none of the expensive failures.
 
-An independent portfolio implementation of the architecture described in the project brief: causal temporal convolutions, a recurrent event encoder, stream fusion, temporal attention, and binary failure prediction. Includes a local dashboard, reproducible training, baseline comparison, leakage checks, and CI configuration.
+If an operator can review the top 10% of jobs in the test period:
 
-> Status: synthetic demo implemented. Google Cluster Trace 2019 reproduction and recovery evaluation have **not** been performed. The brief's **97.04% accuracy** is an unverified user-supplied claim, not a result of this repository. No TEMPRA paper or original implementation was supplied. The attached BGP-Net paper concerns a different task and is not the source of this model.
+| Seren test set (90,118 jobs) | Average precision | Share of failed GPU-hours caught | Share of *all* GPU-hours flagged |
+| --- | ---: | ---: | ---: |
+| User's recent failure rate | 0.673 | 2% | <1% |
+| LightGBM classifier, pooled | 0.731 | 2% | <1% |
+| MLP, FedAvg | 0.731 | 1% | <1% |
+| LightGBM cost model, pooled | 0.358 | 90% | 88% |
+| Largest GPU request first | 0.252 | 70% | 86% |
 
-## Run locally
+The costliest 1% of failed jobs hold 90% of failed GPU-hours. Classifiers rank cheap, fast crashes first. The cost model reaches the expensive failures mostly by flagging big jobs, so it is **not** a solution: separating big jobs that fail from big jobs that succeed is the open problem.
 
-Python 3.10+; a CPU is sufficient. Run all commands from this repository folder.
+"Failed GPU-hours" means GPU time used by jobs that ended in failure. It is an upper bound on waste, because the trace does not say what was checkpointed.
+
+## Federated result
+
+| Average precision | Seren test | Kalos test |
+| --- | ---: | ---: |
+| MLP, own cluster only | 0.738 | 0.871 |
+| MLP, other cluster only | 0.605 | 0.861 |
+| MLP, FedAvg | 0.731 | 0.882 |
+| MLP, pooled data | 0.738 | 0.886 |
+
+FedAvg is close to pooling without moving job records. It does not clearly beat local training: the day-level 95% intervals overlap (all values in [docs/acme-results.json](docs/acme-results.json)). Means of three seeds. Two clusters are too few for claims about robustness or scale.
+
+## Data
+
+| Trace | Period | Used for | Status |
+| --- | --- | --- | --- |
+| [AcmeTrace](https://github.com/InternLM/AcmeTrace) (Shanghai AI Lab, NSDI'24, CC BY 4.0) | Mar-Aug 2023 | Submission-time prediction, results above | Done |
+| [Alibaba ASI GPU v2026](https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2026) (OSDI'26) | Six months, dates withheld | TEMPRA temporal model on hourly GPU/CPU utilisation; clusters as federated clients | Loader tested on fixtures only; **no results yet** |
+
+No trace data is redistributed here. Generated arrays exist only in unit tests, and in the old browser demo under `web/`, which still runs the earlier synthetic model and says so. It should be replaced once a model is trained on the ASI trace.
+
+## Reproduce
 
 ```bash
-python -m venv .venv
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -e ".[demo,dev]"
-python -m tempra.cli train --epochs 20 --output runs/demo
-python -m pytest -q
-streamlit run app.py
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e ".[dev]"
+pytest -q
+
+git clone --depth 1 https://github.com/InternLM/AcmeTrace.git data/AcmeTrace
+python -m tempra.acme --data data/AcmeTrace/data/job_trace
 ```
 
-The demo generates 900 independent synthetic windows with 32 steps and two resource channels. Training writes a checkpoint, test metrics, learning curves in JSON, and test predictions to `runs/demo/`. The dashboard uses a separate synthetic seed. It never connects to cloud infrastructure.
+## Next: the 2026 trace
 
-For local inference, `examples/window.json` contains a synthetic input:
+The pod table is a 352 GB zip. The loader reads only the days you ask for; one day averages about 1.9 GB of download.
 
 ```bash
-python -m tempra.cli predict --checkpoint runs/demo/model.pt --input examples/window.json
+python -m tempra.asi fetch --days 0-0 --output data/asi    # start with one day
+python -m tempra.asi audit --input data/asi                # are there enough failures, in how many clusters?
+python -m tempra.asi fetch --days 1-6 --output data/asi    # continue only if the audit looks usable
+python -m tempra.asi windows --input data/asi --output data/windows.jsonl
+python -m tempra.cli train --data data/windows.jsonl --epochs 30 --output runs/asi
 ```
 
-For prepared real data:
+Run the audit first. The schema has a `Failed` pod state, but how often it appears, and in how many clusters, has not been checked.
 
-```bash
-python -m tempra.cli train --data data/windows.jsonl --epochs 30 --output runs/trace
-```
+## Method
 
-This command accepts prepared windows, not raw Google exports. Follow the [data contract](docs/data.md); raw trace ingestion, label construction and verification remain upstream work.
+- **Task (Acme):** at submission, predict whether a GPU job ends as FAILED, NODE_FAIL or TIMEOUT. Cancelled and preempted jobs count as not failed.
+- **Features:** requested resources, job type, time of day, and the user's history. A past job counts only after it has ended.
+- **Split:** 60/20/20 by submission time. Jobs whose outcome was unknown at a split boundary are removed from the earlier part.
+- **Federated setup:** equal-weight FedAvg; scaling statistics are combined from per-cluster sums.
+- **TEMPRA (ASI):** causal temporal convolutions over utilisation, a GRU over events, and attention pooling.
 
-## Architecture
+## Limits
 
-```mermaid
-flowchart LR
-    R[CPU + memory: T x 2] --> C[Causal residual TCN: dilation 1, 2, 4]
-    E[Aligned event tokens: T] --> G[Embedding + unidirectional GRU]
-    C --> F[Concatenate + tanh projection]
-    G --> F
-    F --> A[Temporal softmax attention]
-    A --> P[Weighted pooling + linear logit]
-    P --> S[Sigmoid failure score]
-    S --> B[Validation-selected binary threshold]
-    S --> D[Illustrative policy bands]
-    D --> O[Operator review; no execution]
-```
+- Kalos has few large failures: 10 jobs hold 98% of its failed GPU-hours in the test period. Its GPU-hour numbers are not reliable.
+- User history drives much of the performance, so expect weaker results for new users.
+- A FAILED state includes user bugs as well as infrastructure faults.
+- No recovery action is executed or evaluated. `policy.py` holds illustrative thresholds only.
 
-Hidden size 24; event embedding size 8. The TCN has a 15-step receptive field; the GRU carries earlier event context. Each example is a complete fixed-length observed window, so padding masks are unnecessary. Attention only pools observed steps. The implementation choices are explicit and do not claim to match an unavailable original TEMPRA specification.
+## Provenance
 
-## Evaluation
+The first version was built with OpenAI Codex assistance; the real-data benchmark and trace loader were built with Claude. The portfolio owner should review the code and be able to explain every design choice before presenting it.
 
-Windows split chronologically 60/20/20 by cutoff. Collection groups spanning boundaries are discarded. Real-data label horizons are purged at boundaries. Normalization fits only training data. Validation loss selects the checkpoint; validation F1 selects the binary threshold. The test partition is evaluated after those choices.
-
-Reports include accuracy, failure precision/recall/F1, ROC-AUC, average precision, Brier score, failure prevalence, confusion matrix, and a majority-class accuracy reference. A balanced logistic regression uses resource summaries and event frequency, with its own validation-selected threshold. See [measured demo results](docs/demo-results.json) and [model card](docs/model-card.md).
-
-Measured synthetic run (seed 42, 20 epochs, 180 test windows):
-
-| Model | Accuracy | Failure F1 | Average precision | ROC-AUC |
-| --- | ---: | ---: | ---: | ---: |
-| TEMPRA | 83.89% | 0.7010 | 0.7939 | 0.9095 |
-| Logistic regression | 82.78% | 0.6869 | 0.7525 | 0.8997 |
-
-Majority-class accuracy is 72.78%. This single synthetic run cannot establish a significant difference. Logistic regression has the lower Brier score (0.1283 versus 0.1375). Validation also covered 21 passing tests, checkpoint inference, and Streamlit initial rendering plus task selection using AppTest. GitHub-hosted CI has not been run; its workflow is included.
-
-Scores are sigmoid estimates, not demonstrated calibrated production probabilities. Weighted loss can affect calibration. Synthetic results establish that the pipeline runs; they cannot establish real-world model quality or superiority over prior studies. A stronger baseline result is valid evidence, not something to hide.
-
-## Decision support
-
-| Score band | Illustrative recommendation |
-| --- | --- |
-| < 0.30 | Routine monitoring |
-| 0.30–<0.50 | Increase monitoring |
-| 0.50–<0.70 | Consider saving task state |
-| 0.70–<0.90 | Review workload migration |
-| ≥ 0.90 | Investigate node; review isolation |
-
-These default bands are not learned or cost-validated. Task failure does not prove node failure. Checkpoint support, migration feasibility, node-level corroboration, cooldowns, and operator approval would be needed in a real system. No action is executed, and no live or simulated recovery benefit is claimed.
-
-## Repository map
-
-- `src/tempra/model.py`: causal TCN, GRU, fusion and attention.
-- `src/tempra/data.py`: synthetic generator, prepared-data validation and split logic.
-- `src/tempra/cli.py`: training, baseline, reporting and inference.
-- `src/tempra/policy.py`: pure recommendation function.
-- `app.py`: synthetic Streamlit demonstration.
-- `web/`: public browser demo with exported synthetic weights and tested JavaScript inference.
-- `scripts/export_web.py`: PyTorch weight and parity-fixture export.
-- `vercel.json`: static deployment configuration; GitHub is connected to Vercel for future deployments.
-- `tests/`: causality, gradients, leakage, policy boundaries and end-to-end checks.
-- `docs/`: data contract, limitations, results and interview walkthrough.
-
-## Presenting this project
-
-Use the [interview guide](docs/interview-guide.md) to understand design choices and demonstrate the code. Describe only work you understand and have personally reviewed. Development of this initial implementation was assisted by OpenAI Codex; no claim of unaided authorship or paper reproduction is made.
-
-Example portfolio wording after reviewing and running the project:
-
-> Built and evaluated a TEMPRA-inspired PyTorch prototype combining causal temporal convolutions, GRU task-event encoding and temporal attention. Added baseline comparison, leakage checks, inference and a recommendation-only dashboard; validated the pipeline on synthetic data.
-
-## Data references
-
-Google's [2019 trace overview](https://github.com/google/cluster-data/blob/master/ClusterData2019.md) describes eight Borg cells and the trace access terms. The [official v3 schema](https://github.com/google/cluster-data/blob/master/clusterdata_trace_format_v3.proto) defines resource fields and event codes. Follow the source dataset's attribution terms; no Google data or attached PDFs are redistributed here.
-
-Original code is provided under the [MIT license](LICENSE). Third-party dependencies and datasets retain their own terms.
+Code: [MIT](LICENSE). Datasets keep their own terms; cite the NSDI'24 and OSDI'26 papers when using them.

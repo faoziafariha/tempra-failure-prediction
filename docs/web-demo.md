@@ -1,4 +1,6 @@
-# Browser demo
+# Browser demo (old synthetic model)
+
+> This page still runs the earlier synthetic model. Replace it after training on real trace windows.
 
 Public demo: **https://tempra-failure-prediction.vercel.app**
 
@@ -15,18 +17,7 @@ python -m http.server 8765 --directory web
 node --test web/inference.test.mjs
 ```
 
-Open `http://localhost:8765`. No Node dependencies or build step are needed. The original Python/Streamlit interface is still available.
-
-## Re-export after training
-
-With the Python package installed and a synthetic checkpoint in `runs/demo/model.pt`:
-
-```bash
-python scripts/export_web.py
-node --test web/inference.test.mjs
-```
-
-The exporter creates `web/model.json`, `web/cases.json` and `web/metrics.json`. Real trace checkpoints are deliberately rejected by this export script. If architecture dimensions change, review the JavaScript implementation before re-exporting. Test fixtures must be generated independently by PyTorch, not by the browser implementation.
+Open `http://localhost:8765`. No Node dependencies or build step are needed.
 
 ## Vercel deployment
 

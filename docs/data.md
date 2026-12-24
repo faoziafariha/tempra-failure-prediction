@@ -1,6 +1,6 @@
 # Prepared data contract
 
-The repository trains on prepared JSONL windows. It does not download, parse, or claim to reproduce Google Cluster Trace 2019. Its built-in synthetic generator has no physical forecast horizon.
+The repository trains on prepared JSONL windows. It does not download, parse, or claim to reproduce Google Cluster Trace 2019. For the Alibaba 2026 trace, `python -m tempra.asi windows` produces this format; the notes below describe the Google trace.
 
 Each JSONL line must have this structure (example below abbreviates sequences; actual windows require at least 8 time steps):
 

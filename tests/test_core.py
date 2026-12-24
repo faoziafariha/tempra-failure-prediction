@@ -2,7 +2,8 @@ import json
 import numpy as np
 import pytest
 import torch
-from tempra.data import fit_scaler, load_jsonl, split, synthetic
+from tempra.data import fit_scaler, load_jsonl, split
+from fixture_data import synthetic, write_jsonl
 from tempra.model import TEMPRA, CausalBlock
 from tempra.policy import recommend
 from tempra.cli import infer, load_model, main
@@ -93,10 +94,11 @@ def test_horizon_purge():
 
 
 def test_cli_train_reload_predict(tmp_path, monkeypatch):
-    monkeypatch.setattr('sys.argv', ['tempra', 'train', '--epochs', '1', '--output', str(tmp_path)])
+    write_jsonl(tmp_path / 'fixture.jsonl', synthetic())
+    monkeypatch.setattr('sys.argv', ['tempra', 'train', '--data', str(tmp_path / 'fixture.jsonl'), '--epochs', '1', '--output', str(tmp_path)])
     main()
     report = json.loads((tmp_path / 'metrics.json').read_text())
-    assert report['dataset'] == 'synthetic'
+    assert report['dataset'] == 'prepared-jsonl'
     assert sum(map(sum, report['tempra']['confusion_matrix'])) == report['partitions']['test']
     model, checkpoint = load_model(tmp_path / 'model.pt')
     data = synthetic()
