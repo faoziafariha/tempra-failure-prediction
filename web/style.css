@@ -10,6 +10,8 @@ h3{margin:30px 0 6px;font-size:18px}
 a{color:inherit}
 figure{margin:24px 0;position:relative;overflow-x:auto}
 figure svg{display:block;width:100%;min-width:680px;height:auto}
+.swipe{display:none;margin:20px 0 -12px;color:var(--soft);font-size:14px}
+@media (max-width:719px){.swipe{display:block}}
 figcaption,.foot{color:var(--soft);font-size:14px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}

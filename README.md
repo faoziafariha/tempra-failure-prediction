@@ -211,7 +211,7 @@ Ranking under a fixed review effort is an established idea in software defect pr
 - [AcmeTrace](https://github.com/InternLM/AcmeTrace) (Shanghai AI Lab, NSDI'24, CC BY 4.0): Seren and Kalos, 2023.
 - [Helios](https://github.com/S-Lab-System-Group/HeliosData) (SenseTime, SC'21, CC BY 4.0): Earth, Saturn, Uranus and Venus, 2020.
 
-No trace data is redistributed here. Generated arrays appear only in unit tests. The page in `web/` shows averages from the results files, never trace rows.
+No trace data is redistributed here. Generated values appear only in unit tests and in `examples/window.json`, a sample input for the earlier window pipeline. The page in `web/` shows averages from the results files, never trace rows.
 
 ### Data we rejected and why
 
@@ -235,7 +235,7 @@ The loader was removed. The audit and check are in [docs/asi-day0-audit.json](do
 - The six clusters come from only two organisations.
 - Phase 3 is exploratory: its test sets had been viewed in phase 2.
 - With two Acme clusters, training on Acme alone has only two clients. Treat Acme to Helios as weak evidence.
-- The learning curve trains once on early data and is tested months later. A model retrained every week would do better.
+- The learning curve trains once on early data and is tested months later. A model retrained every week might do better; we did not test that.
 - Attack results cover one attacker, six similar and equally weighted clusters and three simple attacks, and assume honest scaling statistics. They do not show general robustness. Krum needs at least 2f + 3 clients, so two attackers were not tested with it.
 - Nothing here gives formal privacy: model updates can leak information, and no secure aggregation or differential privacy was used.
 - The Helios clusters share many user IDs (counts in the results file), so "the other five" is not a fully unseen population for them.
