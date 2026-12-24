@@ -77,18 +77,18 @@ def chronological(jobs):
     return [np.flatnonzero(m) for m in (train, val, jobs.submit_s >= b)]
 
 
-def fit_gbm(xt, yt, xv, yv, seed):
+def fit_gbm(xt, yt, xv, yv, seed, threads=2):
     model = lgb.LGBMClassifier(n_estimators=1000, learning_rate=.03, num_leaves=31, subsample=.8,
-                               subsample_freq=1, random_state=seed, n_jobs=2, verbose=-1)
+                               subsample_freq=1, random_state=seed, n_jobs=threads, verbose=-1)
     model.fit(xt, yt, eval_set=[(xv, yv)], eval_metric="average_precision",
               callbacks=[lgb.early_stopping(50, verbose=False)])
     return lambda x: model.predict_proba(x)[:, 1]
 
 
-def fit_cost(xt, hours, xv, hours_v, seed):
+def fit_cost(xt, hours, xv, hours_v, seed, threads=2):
     """Regress GPU-hours lost to failure directly (0 for jobs that do not fail)."""
     model = lgb.LGBMRegressor(objective="tweedie", tweedie_variance_power=1.5, n_estimators=1000,
-                              learning_rate=.03, random_state=seed, n_jobs=2, verbose=-1)
+                              learning_rate=.03, random_state=seed, n_jobs=threads, verbose=-1)
     model.fit(xt, hours, eval_set=[(xv, hours_v)], callbacks=[lgb.early_stopping(50, verbose=False)])
     return model.predict
 
