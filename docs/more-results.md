@@ -2,6 +2,35 @@
 
 Tables behind the [README](../README.md), written by `scripts/readme_tables.py` from the results files.
 
+> **Phase 3 (transfer, federated training, attacks) is exploratory.** The test sets had already been viewed in phase 2, so it can suggest conclusions but not confirm them.
+
+## Judged against the plan
+
+The criteria were set in [phase3-plan.md](phase3-plan.md) before any run.
+
+<!-- verdicts -->
+| Question | Result |
+| --- | --- |
+| Transferred LightGBM (not federated) beats the user's rate on AP | 6 of 6: Seren, Kalos, Earth, Saturn, Uranus and Venus |
+| ... and the cluster needs more than 7 days to match it | 5 of 6: Seren, Kalos, Earth, Uranus and Venus |
+| Transferred LightGBM (not federated) catches clearly more failed GPU-hours than the user's rate | 0 of 5: none |
+| Transferred Logistic regression (not federated) beats the user's rate on AP | 5 of 6: Seren, Earth, Saturn, Uranus and Venus |
+| ... and the cluster needs more than 7 days to match it | 3 of 6: Seren, Earth and Venus |
+| Transferred Logistic regression (not federated) catches clearly more failed GPU-hours than the user's rate | 1 of 5: Earth |
+| FedAvg close to pooled, Logistic regression | yes, 6 of 6 |
+| FedAvg clearly better / worse than local on AP, Logistic regression | better: Earth; worse: Kalos |
+| FedProx helps, Logistic regression | no, clearly better on 2 of 6 |
+| FedAvg close to pooled, MLP | yes, 5 of 6 |
+| FedAvg clearly better / worse than local on AP, MLP | better: Earth; worse: Saturn |
+| FedProx helps, MLP | no, clearly better on 0 of 6 |
+| Label flipping, Logistic regression | not harmful by our threshold |
+| Scaled update, Logistic regression | harmful; defences that work: Median, Trimmed mean, Krum |
+| Costly-failure flipping, Logistic regression | not harmful by our threshold |
+| Label flipping, MLP | not harmful by our threshold |
+| Scaled update, MLP | harmful; defences that work: Median, Trimmed mean |
+| Costly-failure flipping, MLP | not harmful by our threshold |
+<!-- /verdicts -->
+
 ## Average precision by training data (LightGBM, mean of three seeds)
 
 The four Helios clusters share many users, so "other five" is weaker evidence than six independent sites would give. The cross-organisation test in the README avoids this.
@@ -66,7 +95,7 @@ Share of failed GPU-hours caught at the 25% budget when that job counts in part,
 | Venus | 65.2% / 65.2% / 65.3% | 23.3% / 23.3% / 23.4% |
 <!-- /rules -->
 
-## Transfer with logistic regression
+## Transfer with logistic regression (pooled logs, not federated)
 
 <!-- transfer-logistic -->
 | Test cluster | Transferred AP | Own AP | AP minus user's rate | Cost at 25% minus user's rate, points |
@@ -106,6 +135,40 @@ The plan counted days from the first submitted job. Helios begins with a few lon
 | Uranus (later data) | 30 | 14 | 0 / 0 / 0 / 8,726 / 42,599 |
 | Venus (later data) | more than 30 | more than 30 | 0 / 0 / 0 / 54 / 10,625 |
 <!-- /days-planned -->
+
+## FedAvg against local and pooled training (averages)
+
+<!-- federated-diff -->
+| Training clusters | Model | FedAvg minus local, AP | FedAvg minus pooled, AP | FedAvg minus local, cost points | FedProx minus FedAvg, AP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All six clusters | Logistic regression | -0.003 (-0.014 to +0.007) | +0.000 (-0.001 to +0.004) | +3 (+1 to +5) | +0.000 (-0.000 to +0.000) |
+| All six clusters | MLP | -0.007 (-0.011 to +0.003) | +0.000 (-0.001 to +0.002) | +2 (-0 to +4) | +0.000 (-0.000 to +0.001) |
+| Helios to Acme | Logistic regression | -0.034 (-0.059 to -0.013) | -0.000 (-0.005 to +0.005) | +8 (+3 to +13) | +0.000 (-0.000 to +0.000) |
+| Helios to Acme | MLP | -0.033 (-0.043 to -0.001) | -0.001 (-0.005 to +0.003) | +3 (-1 to +9) | +0.003 (+0.001 to +0.005) |
+| Acme to Helios (2 clients, later data) | Logistic regression | +0.017 (-0.000 to +0.028) | +0.007 (+0.004 to +0.012) | +0 (-2 to +4) | -0.000 (-0.000 to -0.000) |
+| Acme to Helios (2 clients, later data) | MLP | -0.010 (-0.020 to +0.001) | -0.001 (-0.004 to +0.002) | -0 (-3 to +4) | -0.000 (-0.001 to +0.001) |
+<!-- /federated-diff -->
+
+## FedAvg against the user's rate on an organisation it never saw, per cluster
+
+Acme to Helios has only two clients.
+
+<!-- loo-clusters -->
+| Training to test | Model | Test cluster | FedAvg minus user's rate, AP | Failed GPU-hours caught at the 25% budget, FedAvg minus user's rate, points |
+| --- | ---: | ---: | ---: | ---: |
+| Helios to Acme | Logistic regression | Seren | +0.043 (+0.021 to +0.061) | +8 (-4 to +19) |
+| Helios to Acme | Logistic regression | Kalos* | +0.003 (-0.033 to +0.119) | -9 (-80 to +85) |
+| Helios to Acme | MLP | Seren | +0.062 (+0.037 to +0.079) | +9 (-0 to +21) |
+| Helios to Acme | MLP | Kalos* | +0.041 (+0.000 to +0.206) | +2 (-67 to +85) |
+| Acme to Helios | Logistic regression | Earth | +0.010 (+0.003 to +0.065) | +18 (+4 to +34) |
+| Acme to Helios | Logistic regression | Saturn | +0.067 (+0.051 to +0.084) | -4 (-11 to +2) |
+| Acme to Helios | Logistic regression | Uranus | +0.077 (+0.053 to +0.093) | -0 (-10 to +7) |
+| Acme to Helios | Logistic regression | Venus | +0.072 (+0.034 to +0.105) | +8 (+1 to +17) |
+| Acme to Helios | MLP | Earth | +0.011 (+0.003 to +0.060) | +8 (-14 to +28) |
+| Acme to Helios | MLP | Saturn | +0.089 (+0.072 to +0.104) | +2 (-8 to +13) |
+| Acme to Helios | MLP | Uranus | +0.105 (+0.085 to +0.121) | -3 (-12 to +7) |
+| Acme to Helios | MLP | Venus | +0.098 (+0.065 to +0.124) | +6 (-5 to +16) |
+<!-- /loo-clusters -->
 
 ## Federated training on all six clusters, per cluster
 

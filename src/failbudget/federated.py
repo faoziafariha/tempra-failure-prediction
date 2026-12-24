@@ -236,6 +236,23 @@ def average(scores, clusters):
     return np.stack([np.mean([scores[c][0] for c in clusters], 0), np.mean([scores[c][1] for c in keep], 0)])
 
 
+def earth_check(folder, c):
+    """Why Earth's LightGBM curve falls between 14 and 30 days: what the window holds, and the mean AP of the
+    day resamples with and without the test day that has the most failures. Uses saved scores only."""
+    day = np.array(c.day[c.test])
+    counts, index = day_draws(day, seed=CLUSTERS.index("earth"))
+    burst = counts[1:, np.bincount(index, c.y[c.test]).argmax()] > 0  # row 0 is the real test set, not a draw
+    out = dict(resamples_with_burst_day=int(burst.sum()), resamples_without=int((~burst).sum()), windows={})
+    for d in (14, 30):
+        rows = first_days(c, d)[0]
+        draws = load(folder, "days", "lgbm", "earth", d)["earth"][0][1:]
+        seeds = [float(np.load(f)["earth"][0][0]) for f in sorted(Path(folder).glob(f"days-lgbm-earth-{d}-[0-9].npz"))]
+        out["windows"][d] = dict(jobs=len(rows), failure_rate=float(np.mean(c.y[rows])), ap_by_seed=seeds,
+                                 busiest_user_share=float(np.unique(c.user[rows], return_counts=True)[1].max() / len(rows)),
+                                 ap_with_burst_day=float(np.nanmean(draws[burst])), ap_without_burst_day=float(np.nanmean(draws[~burst])))
+    return out
+
+
 def report(folder, cache):
     data = prepare(cache, None, None)
     base = {}
@@ -265,6 +282,7 @@ def report(folder, cache):
                 transferred_minus_own=show(moved - own),
                 own_full_matches=bool(own[0][0] >= moved[0][0] - .01),
                 curve=curves["days"], curve_as_planned=curves["days0"])
+    out["earth_check"] = earth_check(folder, data["earth"])
     out["transfer_mean"] = {}
     for m in ("lgbm", "logistic"):
         moved = {c: transfer[m, "acme" if c in HELIOS else "helios"][c] for c in CLUSTERS}

@@ -8,17 +8,17 @@ async function load() {
 }
 
 load().then(data => {
-  const svg = document.querySelector("figure svg"), tip = document.getElementById("tip");
-  for (const group of svg.querySelectorAll(".hover")) {
-    const area = group.querySelector("rect"), cross = group.querySelector(".cross");
-    const left = +group.dataset.left, side = +group.dataset.side, panel = data[group.dataset.panel];
+  const figure = document.querySelector("figure"), tip = document.getElementById("tip");
+  for (const svg of figure.querySelectorAll(".panel")) {
+    const area = svg.querySelector("rect"), cross = svg.querySelector(".cross");
+    const left = +svg.dataset.left, side = +svg.dataset.side, panel = data[svg.dataset.panel];
     let at = +area.getAttribute("aria-valuenow");
     const show = i => {
       at = Math.max(0, Math.min(100, i));
-      const x = left + side * at / 100, box = svg.getBoundingClientRect(), scale = box.width / 840;
+      const x = left + side * at / 100, box = svg.getBoundingClientRect(), outer = figure.getBoundingClientRect(), scale = box.width / 400;
       cross.setAttribute("transform", `translate(${x} 0)`);
       cross.style.visibility = "visible";
-      tip.replaceChildren(`Reviewed: ${at}% of ${group.dataset.panel === "jobs" ? "jobs" : "GPU-hours"}`);
+      tip.replaceChildren(`Reviewed: ${at}% of ${svg.dataset.panel === "jobs" ? "jobs" : "GPU-hours"}`);
       for (const [name, color] of Object.entries(colors)) {
         const row = document.createElement("div"), key = document.createElement("i"), value = document.createElement("strong");
         key.style.background = `var(--${color})`;
@@ -29,14 +29,14 @@ load().then(data => {
       area.setAttribute("aria-valuenow", at);
       area.setAttribute("aria-valuetext", tip.textContent);
       tip.hidden = false;
-      const spot = x * scale + 14;
-      tip.style.left = `${spot + tip.offsetWidth > box.width ? Math.max(0, x * scale - tip.offsetWidth - 14) : spot}px`;
-      tip.style.top = `${90 * scale}px`;
+      const spot = box.left - outer.left + x * scale;
+      tip.style.left = `${spot + 14 + tip.offsetWidth > outer.width ? Math.max(0, spot - tip.offsetWidth - 14) : spot + 14}px`;
+      tip.style.top = `${box.top - outer.top + 50 * scale}px`;
     };
     const hide = () => { tip.hidden = true; cross.style.visibility = "hidden"; };
     area.addEventListener("pointermove", e => {
       const box = svg.getBoundingClientRect();
-      show(Math.round(((e.clientX - box.left) * 840 / box.width - left) / side * 100));
+      show(Math.round(((e.clientX - box.left) * 400 / box.width - left) / side * 100));
     });
     area.addEventListener("pointerleave", hide);
     area.addEventListener("focus", () => show(at));
@@ -47,3 +47,11 @@ load().then(data => {
     });
   }
 }).catch(error => console.error(error));
+
+// Show the swipe hint only above tables that do not fit.
+const hints = () => document.querySelectorAll(".swipe").forEach(hint => {
+  const box = hint.nextElementSibling;
+  hint.hidden = box.scrollWidth <= box.clientWidth;
+});
+hints();
+addEventListener("resize", hints);

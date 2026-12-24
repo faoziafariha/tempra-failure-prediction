@@ -8,10 +8,14 @@ h2{margin:44px 0 8px;font-size:24px}
 h3{margin:30px 0 6px;font-size:18px}
 .lead{font-size:18px;color:var(--soft)}
 a{color:inherit}
-figure{margin:24px 0;position:relative;overflow-x:auto}
-figure svg{display:block;width:100%;min-width:680px;height:auto}
-.swipe{display:none;margin:20px 0 -12px;color:var(--soft);font-size:14px}
-@media (max-width:719px){.swipe{display:block}}
+figure{margin:24px 0;position:relative}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}
+.key svg{margin-right:6px;vertical-align:middle}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media (max-width:719px){.panels{grid-template-columns:1fr}}
+.panel{display:block;width:100%;height:auto}
+.swipe{margin:12px 0 4px;color:var(--soft);font-size:13px}
+.swipe[hidden]{display:none}
 figcaption,.foot{color:var(--soft);font-size:14px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}

@@ -15,7 +15,6 @@
 <h1>The review budget changes which model looks best</h1>
 <p class="lead">Predicting costly GPU job failures at submission time, on six real clusters from two organisations.</p>
 {{headline}}
-<p class="swipe">Swipe the chart sideways to see both panels.</p>
 <figure>{{figure}}<div id="tip" role="status" hidden></div>
 <figcaption>{{headline-note}}</figcaption></figure>
 <p>"Failed GPU-hours" means GPU time used by jobs that ended in failure. It is an upper bound on waste, because the traces do not record checkpoints.</p>
@@ -24,10 +23,13 @@
 {{cost}}
 <p>* Kalos: ten jobs hold almost all failed GPU-hours, so draw no cost conclusions from it.</p>
 <h2>Can clusters learn together without sharing logs?</h2>
-<p>Only partly, and mostly for new clusters. An established cluster gains no clear accuracy. A new cluster with little history can start from a shared model that finds more failures than a simple rule, though it catches only a few points more failed GPU-hours. These results are exploratory, because the test sets had been viewed before.</p>
+<p>Only partly. An established cluster gains no clear accuracy. A cluster with no training data of its own can start from a federated model that, on average, finds more failures than a simple rule. That model still needs each user's recent job history, and its gain in failed GPU-hours caught is mostly not clear. These results are exploratory, because the test sets had been viewed before.</p>
 {{answer}}
-<h3>Trained on one organisation, tested on the other</h3>
-<p>LightGBM, average precision. "Later data" marks tests where 2023 jobs predict 2020 jobs.</p>
+<h3>Federated model on an organisation it never saw</h3>
+<p>FedAvg against the user's recent failure rate, averaged over the test clusters. Acme to Helios has only two clients, so treat it as weak evidence. For Helios to Acme, the GPU-hours column is Seren alone, because Kalos is left out.</p>
+{{loo}}
+<h3>LightGBM transfer, not federated</h3>
+<p>Trained on one organisation's pooled logs, tested on the other. Average precision. "Later data" marks tests where 2023 jobs predict 2020 jobs.</p>
 {{transfer}}
 <h3>One malicious cluster</h3>
 <p>Change in average precision on the five honest clusters, against a plain average with no attacker. The defences were tested with one attacker, six similar clusters and three simple attacks. This does not show general robustness.</p>

@@ -3,7 +3,7 @@
 **The review budget changes which model looks best.** Six real GPU clusters, 2 million jobs, and one question: can clusters jointly predict the failures that cost the most GPU-hours, without sharing their logs?
 
 <!-- headline -->
-If an operator can review **10% of jobs**, a model trained on cost catches 68% of failed GPU-hours and a plain failure classifier 11%. If they can review jobs worth **25% of GPU-hours**, the order flips: the classifier catches 55% and the cost model 23%, about what random picks would. The user's recent failure rate, with no model at all, catches 51%.
+If an operator can review **10% of jobs**, a model trained on cost catches 68% of failed GPU-hours, but the jobs it flags use 63% of all GPU-hours. A plain failure classifier (LightGBM) catches 11%. If they can review jobs worth **25% of GPU-hours**, the order flips: LightGBM catches 55% and the cost model 23%, about what random picks would. But the user's recent failure rate, with no model at all, catches 51%, and LightGBM is clearly better than it on only 1 of 5 clusters (Venus).
 <!-- /headline -->
 
 ![Share of failed GPU-hours caught against the review budget, counted in jobs and in GPU-hours](docs/budget-figure.svg)
@@ -16,13 +16,14 @@ Averages over five clusters; Kalos is left out because ten jobs hold 98% of its 
 
 ## Can clusters do this together?
 
-Only partly, and mostly for new clusters. An established cluster gains no clear accuracy. A new cluster with little history can start from a shared model that finds more failures than a simple rule, though it catches only a few points more failed GPU-hours.
+Only partly. An established cluster gains no clear accuracy. A cluster with no training data of its own can start from a federated model that, on average, finds more failures than a simple rule. That model still needs each user's recent job history, and its gain in failed GPU-hours caught is mostly not clear.
 
 <!-- answer -->
-- **An established cluster gains no clear accuracy from federated learning.** For the small neural network, mean average precision (AP) is 0.696 with FedAvg and 0.703 when each cluster trains alone. FedAvg does match training on pooled data (0.696). FedProx does not help.
-- **The benefit is for a new cluster with little history.** LightGBM trained only on the other organisation beats the user's recent failure rate on AP on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it. With logistic regression, Saturn and Uranus need only one day.
-- **The gain in GPU-hours is small.** At the 25% budget, the transferred model catches more than the user's rate by +7 points (+2 to +11) on average with logistic regression, and by +4 points (-2 to +10) with LightGBM, which is not a clear gain. FedAvg minus training alone is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the network.
-- **One cluster can wreck a plain average.** Scaling its update cuts the network's mean AP by 0.38. Median or trimmed mean removes almost all of that harm. Krum costs 0.026 AP even when nobody attacks. The defences were tested with one attacker, six similar clusters and three simple attacks, so this does not show general robustness.
+- **An established cluster gains no clear accuracy from federated learning.** For the small neural network (MLP), mean average precision (AP) is 0.696 with FedAvg and 0.703 when each cluster trains alone. FedAvg does match training on pooled data (0.696). FedProx does not help.
+- **A federated model can help a cluster it never trained on.** With the whole target organisation left out, FedAvg beats the user's recent failure rate on mean AP in both directions and with both models. Helios to Acme: +0.023 (+0.002 to +0.078) with logistic regression and +0.052 (+0.026 to +0.133) with the MLP. Acme to Helios, which has only two clients: +0.057 (+0.044 to +0.075) and +0.076 (+0.065 to +0.093). The gain is not clear for Kalos with logistic regression. In failed GPU-hours caught, the mean gain is clear in 1 of 4 cases (logistic regression, Acme to Helios).
+- **Transfer, not federated: LightGBM trained on the other organisation's pooled logs** beats the user's rate on AP on 6 of 6 clusters. On 5 of 6, the cluster needs more than 7 days of its own data to match it. With logistic regression, also trained on pooled logs, Saturn and Uranus need only one day. We did not measure days to match for FedAvg.
+- **The gain in GPU-hours is small.** At the 25% budget, FedAvg on all six clusters minus training alone is +3 points (+1 to +5) for logistic regression and +2 points (-0 to +4) for the MLP.
+- **One cluster can wreck a plain average.** Scaling its update cuts the MLP's mean AP by 0.38. Median or trimmed mean removes almost all of that harm. Krum costs 0.026 AP even when nobody attacks. The defences were tested with one attacker, six similar clusters and three simple attacks, so this does not show general robustness.
 <!-- /answer -->
 
 > **Phase 3 (transfer, federated training, attacks) is exploratory.** The test sets had already been viewed in phase 2, so it can suggest conclusions but not confirm them. The plan and success criteria were committed before any run, with one later change recorded there: [docs/phase3-plan.md](docs/phase3-plan.md).
@@ -69,9 +70,9 @@ Share of failed GPU-hours caught / share of all GPU-hours flagged.
 
 The cost model catches more here mainly because it flags the largest jobs, which use up most of the GPU-hours.
 
-### Transfer to a new organisation
+### Transfer to a new organisation (not federated)
 
-LightGBM trained on Helios and tested on Acme, or the reverse. "Later data" marks tests where 2023 jobs predict 2020 jobs. Average precision, with 95% intervals:
+LightGBM trained on the pooled logs of Helios and tested on Acme, or the reverse. This shows that patterns carry over, not that federated learning works; for that, see the next section. "Later data" marks tests where 2023 jobs predict 2020 jobs. Average precision, with 95% intervals:
 
 <!-- transfer -->
 | Test cluster | User's rate | Transferred | Own model | Transferred minus user's rate | Transferred minus own |
@@ -119,14 +120,18 @@ How many days of its own data does a new cluster need to match the transferred m
 | Venus (later data) | 0.617 | 0.473 | 0.531 | 0.530 | 0.579 | 0.581 | more than 30 | more than 30 |
 <!-- /days -->
 
+<!-- earth-note -->
+**Why Earth falls after 14 days.** Its LightGBM model matches at 14 days (0.949) but drops to 0.806 at 30, with all three seeds (0.945 / 0.949 / 0.953 to 0.820 / 0.805 / 0.793). By our rule a match must hold for every longer window, so Earth counts as more than 30 days. Between day 14 and day 30, one user's burst enters the training data: the busiest user's share goes from 12% to 57% of the jobs, and the failure rate goes from 24% to 8%. Most of the drop shows on the one test day with the most failures: AP falls by 0.13 in day resamples that include it and by 0.04 in those that do not. The training burst is the likely cause, but we did not retrain without it to check. Logistic regression barely moves (0.952 to 0.945).
+<!-- /earth-note -->
+
 The same curve in GPU-hours caught is flatter and noisier: on some clusters a few days are enough. See [docs/more-results.md](docs/more-results.md).
 
 ### Federated training
 
-Mean average precision / failed GPU-hours caught at the 25% budget. LightGBM cannot be averaged, so it is a reference trained on pooled data.
+Mean average precision / failed GPU-hours caught at the 25% budget. LightGBM cannot be averaged, so it is a reference trained on pooled data, not a federated result.
 
 <!-- federated -->
-| Training clusters | Model | Local | Pooled | FedAvg | FedProx | LightGBM | User's rate |
+| Training clusters | Model | Local | Pooled | FedAvg | FedProx | LightGBM (pooled, not federated) | User's rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | All six clusters | Logistic regression | 0.663 / 56% | 0.660 / 58% | 0.660 / 58% | 0.660 / 58% | 0.702 / 54% | 0.617 / 51% |
 | All six clusters | MLP | 0.703 / 55% | 0.696 / 56% | 0.696 / 57% | 0.696 / 57% | 0.702 / 54% | 0.617 / 51% |
@@ -136,16 +141,18 @@ Mean average precision / failed GPU-hours caught at the 25% budget. LightGBM can
 | Acme to Helios (2 clients, later data) | MLP | 0.645 / 51% | 0.636 / 51% | 0.635 / 51% | 0.635 / 51% | 0.633 / 51% | 0.559 / 47% |
 <!-- /federated -->
 
-<!-- federated-diff -->
-| Training clusters | Model | FedAvg minus local, AP | FedAvg minus pooled, AP | FedAvg minus local, cost points | FedProx minus FedAvg, AP |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| All six clusters | Logistic regression | -0.003 (-0.014 to +0.007) | +0.000 (-0.001 to +0.004) | +3 (+1 to +5) | +0.000 (-0.000 to +0.000) |
-| All six clusters | MLP | -0.007 (-0.011 to +0.003) | +0.000 (-0.001 to +0.002) | +2 (-0 to +4) | +0.000 (-0.000 to +0.001) |
-| Helios to Acme | Logistic regression | -0.034 (-0.059 to -0.013) | -0.000 (-0.005 to +0.005) | +8 (+3 to +13) | +0.000 (-0.000 to +0.000) |
-| Helios to Acme | MLP | -0.033 (-0.043 to -0.001) | -0.001 (-0.005 to +0.003) | +3 (-1 to +9) | +0.003 (+0.001 to +0.005) |
-| Acme to Helios (2 clients, later data) | Logistic regression | +0.017 (-0.000 to +0.028) | +0.007 (+0.004 to +0.012) | +0 (-2 to +4) | -0.000 (-0.000 to -0.000) |
-| Acme to Helios (2 clients, later data) | MLP | -0.010 (-0.020 to +0.001) | -0.001 (-0.004 to +0.002) | -0 (-3 to +4) | -0.000 (-0.001 to +0.001) |
-<!-- /federated-diff -->
+Does a federated model help an organisation it never saw? FedAvg against the user's recent failure rate, averaged over the test clusters. Acme to Helios has only two clients, so treat it as weak evidence. For Helios to Acme, the GPU-hours column is Seren alone, because Kalos is left out.
+
+<!-- loo -->
+| Training to test | Model | FedAvg minus user's rate, AP | Failed GPU-hours caught at the 25% budget, FedAvg minus user's rate, points |
+| --- | ---: | ---: | ---: |
+| Helios to Acme | Logistic regression | +0.023 (+0.002 to +0.078) | +8 (-4 to +19) |
+| Helios to Acme | MLP | +0.052 (+0.026 to +0.133) | +9 (-0 to +21) |
+| Acme to Helios (2 clients, later data) | Logistic regression | +0.057 (+0.044 to +0.075) | +6 (+1 to +10) |
+| Acme to Helios (2 clients, later data) | MLP | +0.076 (+0.065 to +0.093) | +3 (-4 to +11) |
+<!-- /loo -->
+
+FedAvg against local and pooled training, and per-cluster results, are in [docs/more-results.md](docs/more-results.md).
 
 ### One malicious cluster
 
@@ -164,32 +171,7 @@ Change in average precision on the five honest clusters, against a plain average
 | MLP | Krum | -0.026 (-0.033 to -0.017) | -0.018 (-0.024 to -0.012) | -0.018 (-0.024 to -0.012) | -0.022 (-0.027 to -0.015) |
 <!-- /attacks -->
 
-### Judged against the plan
-
-<!-- verdicts -->
-| Question | Result |
-| --- | --- |
-| Transferred LightGBM beats the user's rate on AP | 6 of 6: Seren, Kalos, Earth, Saturn, Uranus and Venus |
-| ... and the cluster needs more than 7 days to match it | 5 of 6: Seren, Kalos, Earth, Uranus and Venus |
-| Transferred LightGBM catches clearly more failed GPU-hours than the user's rate | 0 of 5: none |
-| Transferred Logistic regression beats the user's rate on AP | 5 of 6: Seren, Earth, Saturn, Uranus and Venus |
-| ... and the cluster needs more than 7 days to match it | 3 of 6: Seren, Earth and Venus |
-| Transferred Logistic regression catches clearly more failed GPU-hours than the user's rate | 1 of 5: Earth |
-| FedAvg close to pooled, Logistic regression | yes, 6 of 6 |
-| FedAvg clearly better / worse than local on AP, Logistic regression | better: Earth; worse: Kalos |
-| FedProx helps, Logistic regression | no, clearly better on 2 of 6 |
-| FedAvg close to pooled, MLP | yes, 5 of 6 |
-| FedAvg clearly better / worse than local on AP, MLP | better: Earth; worse: Saturn |
-| FedProx helps, MLP | no, clearly better on 0 of 6 |
-| Label flipping, Logistic regression | not harmful by our threshold |
-| Scaled update, Logistic regression | harmful; defences that work: Median, Trimmed mean, Krum |
-| Costly-failure flipping, Logistic regression | not harmful by our threshold |
-| Label flipping, MLP | not harmful by our threshold |
-| Scaled update, MLP | harmful; defences that work: Median, Trimmed mean |
-| Costly-failure flipping, MLP | not harmful by our threshold |
-<!-- /verdicts -->
-
-More tables (average precision by training data and job size, the dropped sequence model, Earth's burst, per-cluster federated results, attack costs): [docs/more-results.md](docs/more-results.md). Every value: [docs/cluster-results.json](docs/cluster-results.json) and [docs/phase3-results.json](docs/phase3-results.json).
+**Judged against the plan:** each success criterion and its result is in [docs/more-results.md](docs/more-results.md#judged-against-the-plan), with the other tables (average precision by training data and job size, the dropped sequence model, Earth's burst, per-cluster federated results, attack costs). Every value: [docs/cluster-results.json](docs/cluster-results.json) and [docs/phase3-results.json](docs/phase3-results.json).
 
 ## Related work
 
@@ -256,7 +238,7 @@ pytest -q
 
 git clone --depth 1 https://github.com/InternLM/AcmeTrace.git data/AcmeTrace
 git clone --depth 1 https://github.com/S-Lab-System-Group/HeliosData.git data/HeliosData
-unzip data/HeliosData/data.zip -d data/HeliosData
+unzip data/HeliosData/data.zip -d data/HeliosData      # Windows PowerShell: Expand-Archive data/HeliosData/data.zip -DestinationPath data/HeliosData
 python -m failbudget.clusters --models logistic lgbm cost lgbm_history sequence --report docs/cluster-results.json
 python -m failbudget.federated --run A B C
 python -m failbudget.federated --report docs/phase3-results.json
@@ -268,11 +250,11 @@ The sequence model takes a few hours on a laptop CPU and phase 3 takes under two
 
 `python -m failbudget.acme --data data/AcmeTrace/data/job_trace` reproduces the earlier two-cluster benchmark, including its FedAvg baseline ([docs/acme-results.json](docs/acme-results.json)). It also uses job type, so its numbers differ slightly.
 
-## Contributors
+## Maintainer and AI assistance
 
-- **Faozia Fariha:** all contributions, with the AI assistance described below.
+Maintainer: Faozia Fariha
 
-**AI assistance:** the first version was built with OpenAI Codex. The real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude (Anthropic). The contributor should review the code and be able to explain every design choice before presenting it.
+**AI assistance:** the first version was built with OpenAI Codex. The real-data benchmarks, trace audit, federated experiments, literature search and results page were built with Claude (Anthropic).
 
 This project began as TEMPRA, a sequence model that was later dropped.
 

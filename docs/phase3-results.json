@@ -14231,6 +14231,36 @@
    "mlp": 0.01
   }
  },
+ "earth_check": {
+  "resamples_with_burst_day": 184,
+  "resamples_without": 116,
+  "windows": {
+   "14": {
+    "jobs": 3971,
+    "failure_rate": 0.23923444976076555,
+    "ap_by_seed": [
+     0.945205398164715,
+     0.9493450294690517,
+     0.9529783633537294
+    ],
+    "busiest_user_share": 0.11634349030470914,
+    "ap_with_burst_day": 0.9611208564953944,
+    "ap_without_burst_day": 0.6640276872707089
+   },
+   "30": {
+    "jobs": 31861,
+    "failure_rate": 0.08097674272621701,
+    "ap_by_seed": [
+     0.819840892907852,
+     0.8046680080468321,
+     0.7925760904102396
+    ],
+    "busiest_user_share": 0.5721728759298201,
+    "ap_with_burst_day": 0.83060274036208,
+    "ap_without_burst_day": 0.620443006447282
+   }
+  }
+ },
  "transfer_mean": {
   "lgbm": {
    "transferred": {
