@@ -1,6 +1,6 @@
 # Prepared data contract
 
-The repository trains on prepared JSONL windows. It does not download, parse, or claim to reproduce Google Cluster Trace 2019. Its built-in synthetic generator has no physical forecast horizon.
+The repository trains on prepared JSONL windows. It does not download, parse, or claim to reproduce Google Cluster Trace 2019.
 
 Each JSONL line must have this structure (example below abbreviates sequences; actual windows require at least 8 time steps):
 
@@ -17,7 +17,7 @@ Use one shared sequence length and horizon for every record. `resources` has CPU
 3. Align known nonterminal events to bins by event timestamp. Token 0 means no new event. Google type k becomes model token k+1: SUBMIT=1, QUEUE=2, ENABLE=3, SCHEDULE=4, EVICT=5, UPDATE_PENDING=10, UPDATE_RUNNING=11. Multiple events in a bin require a declared rule, such as retaining the last event. This loses information and is a documented simplification.
 4. Label a window 1 only if FAIL occurs in `(cutoff, cutoff + horizon]`. Label it 0 only when the full horizon is observable without a FAIL in the same attempt. Define competing termination handling before analysis. A conservative option is excluding FINISH/KILL/LOST/EVICT attempts ending within the horizon, with the resulting selection bias documented. Never relabel missing outcomes as successful tasks.
 5. Remove post-terminal windows, uncertain/missing transitions, and right-censored horizons. Never include FAIL, FINISH, KILL or LOST as input tokens. Exclude identifiers, eventual duration, terminal resource values, or future event counts from features. Missing resource bins should cause exclusion for this fixed-length prototype; do not interpolate from the future.
-6. Write JSONL with the contract above. Record extraction dates, cell selection, bin width, lookback, horizon, exclusions, event aggregation and counts in a dataset manifest. Run `python -m tempra.cli train --data data/windows.jsonl`.
+6. Write JSONL with the contract above. Record extraction dates, cell selection, bin width, lookback, horizon, exclusions, event aggregation and counts in a dataset manifest. Run `python -m failbudget.cli train --data data/windows.jsonl`.
 
 ## Split controls and limits
 

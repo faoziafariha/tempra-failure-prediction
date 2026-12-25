@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FailBudget: the review budget changes which model looks best</title>
+<meta name="description" content="Predicting costly GPU job failures on six real clusters">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="chart.js" defer></script>
+</head>
+<body>
+<main>
+<p class="brand">FailBudget</p>
+<h1>The review budget changes which model looks best</h1>
+<p class="lead">Predicting costly GPU job failures at submission time, on six real clusters from two organisations.</p>
+{{headline}}
+<figure>{{figure}}<div id="tip" role="status" hidden></div>
+<figcaption>{{headline-note}}</figcaption></figure>
+<p>"Failed GPU-hours" means GPU time used by jobs that ended in failure. It is an upper bound on waste, because the traces do not record checkpoints.</p>
+<h2>Failed GPU-hours caught at the 25% budget</h2>
+<p>Random picks catch about 25%. Brackets are 95% intervals from resampling whole days.</p>
+{{cost}}
+<p>* Kalos: ten jobs hold almost all failed GPU-hours, so draw no cost conclusions from it.</p>
+<h2>Can clusters learn together without sharing logs?</h2>
+<p>Only partly. An established cluster gains no clear accuracy. A cluster with no training data of its own can start from a federated model that, on average, finds more failures than a simple rule. That model still needs each user's recent job history, and its gain in failed GPU-hours caught is mostly not clear. These results are exploratory, because the test sets had been viewed before.</p>
+{{answer}}
+<h3>Federated model on an organisation it never saw</h3>
+<p>FedAvg against the user's recent failure rate, averaged over the test clusters. Acme to Helios has only two clients, so treat it as weak evidence. For Helios to Acme, the GPU-hours column is Seren alone, because Kalos is left out.</p>
+{{loo}}
+<h3>LightGBM transfer, not federated</h3>
+<p>Trained on one organisation's pooled logs, tested on the other. Average precision. "Later data" marks tests where 2023 jobs predict 2020 jobs.</p>
+{{transfer}}
+<h3>One malicious cluster</h3>
+<p>Change in average precision on the five honest clusters, against a plain average with no attacker. The defences were tested with one attacker, six similar clusters and three simple attacks. This does not show general robustness.</p>
+{{attacks}}
+<h2>Limits</h2>
+<ul>
+<li>Six clusters, but only two organisations.</li>
+<li>The data is from 2020 and 2023. Training on Acme and testing on Helios uses later data to predict earlier jobs.</li>
+<li>No recovery action was tested, and nothing here gives formal privacy.</li>
+</ul>
+<p class="foot">Data: <a href="https://github.com/InternLM/AcmeTrace">AcmeTrace</a> and <a href="https://github.com/S-Lab-System-Group/HeliosData">Helios</a>, both CC BY 4.0. This page shows aggregates only, no trace rows. Code, methods and all results are on <a href="https://github.com/faoziafariha/tempra-failure-prediction">GitHub</a>. Built with AI assistance.</p>
+</main>
+</body>
+</html>

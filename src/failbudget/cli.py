@@ -10,8 +10,8 @@ from sklearn.metrics import (accuracy_score, average_precision_score, brier_scor
                              confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score)
 from torch.utils.data import DataLoader, TensorDataset
 
-from .data import fit_scaler, load_jsonl, split, synthetic
-from .model import TEMPRA
+from .data import fit_scaler, load_jsonl, split
+from .model import SequenceModel
 from .policy import recommend
 
 
@@ -43,14 +43,14 @@ def train(args):
     torch.manual_seed(args.seed)
     torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
-    data = load_jsonl(args.data) if args.data else synthetic(seed=args.seed)
+    data = load_jsonl(args.data)
     train_idx, val_idx, test_idx = split(data)
     x, e, y = data['resources'], data['events'], data['labels']
     mean, std = fit_scaler(x[train_idx])
     resources = torch.from_numpy(((x - mean) / std).astype(np.float32))
     events = torch.from_numpy(e)
     labels = torch.from_numpy(y)
-    model = TEMPRA()
+    model = SequenceModel()
     optimizer = torch.optim.AdamW(model.parameters(), lr=.002, weight_decay=.001)
     positive_weight = float((1 - y[train_idx]).sum() / y[train_idx].sum())
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(positive_weight))
@@ -90,15 +90,15 @@ def train(args):
     btp = baseline.predict_proba(features[test_idx])[:, 1]
     bt = choose_threshold(y[val_idx], bvp)
     report = dict(dataset=data['source'], seed=args.seed, epochs=args.epochs,
-                  prediction_horizon=data.get('horizon', 'synthetic next-interval label; no physical time unit'),
+                  prediction_horizon=data['horizon'],
                   partitions=dict(train=len(train_idx), validation=len(val_idx), test=len(test_idx),
                                   dropped=len(y)-sum(map(len, [train_idx, val_idx, test_idx]))),
                   failure_prevalence=float(y[test_idx].mean()), threshold=threshold,
-                  tempra=metrics(y[test_idx], tp, threshold), baseline_threshold=bt,
+                  sequence=metrics(y[test_idx], tp, threshold), baseline_threshold=bt,
                   logistic_regression=metrics(y[test_idx], btp, bt),
                   majority_accuracy=float(max(y[test_idx].mean(), 1-y[test_idx].mean())),
                   history=history, recovery_actions_executed=False,
-                  caveat='Synthetic metrics do not validate Google trace performance or recovery effectiveness.')
+                  caveat='Failure prediction only; no recovery benefit was measured.')
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     torch.save(dict(state=best_state, mean=mean.tolist(), std=std.tolist(),
@@ -113,7 +113,7 @@ def train(args):
 
 def load_model(path):
     checkpoint = torch.load(path, map_location='cpu', weights_only=True)
-    model = TEMPRA()
+    model = SequenceModel()
     model.load_state_dict(checkpoint['state'])
     model.eval()
     return model, checkpoint
@@ -137,15 +137,15 @@ def infer(model, checkpoint, resources, events):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='TEMPRA research prototype')
+    parser = argparse.ArgumentParser(description='FailBudget earlier window pipeline')
     sub = parser.add_subparsers(dest='command', required=True)
     training = sub.add_parser('train')
-    training.add_argument('--data', help='Prepared JSONL; omit for explicitly synthetic demo')
+    training.add_argument('--data', required=True, help='Prepared JSONL; see docs/data.md')
     training.add_argument('--epochs', type=int, default=20)
     training.add_argument('--seed', type=int, default=42)
-    training.add_argument('--output', default='runs/demo')
+    training.add_argument('--output', default='runs/windows')
     prediction = sub.add_parser('predict')
-    prediction.add_argument('--checkpoint', default='runs/demo/model.pt')
+    prediction.add_argument('--checkpoint', default='runs/windows/model.pt')
     prediction.add_argument('--input', required=True, help='JSON with resources and events')
     args = parser.parse_args()
     if args.command == 'train':

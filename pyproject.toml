@@ -3,22 +3,22 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tempra"
-version = "0.1.0"
-description = "Dual-stream temporal task failure prediction and decision support"
+name = "failbudget"
+version = "0.2.0"
+description = "GPU job failure prediction on real production traces"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24,<3", "torch>=2.2,<3", "scikit-learn>=1.3,<2"]
+dependencies = ["numpy>=1.24,<3", "torch>=2.2,<3", "scikit-learn>=1.3,<2",
+                "pandas>=2,<4", "lightgbm>=4"]
 
 [project.optional-dependencies]
-demo = ["streamlit>=1.35,<2", "pandas>=2,<3"]
 dev = ["pytest>=8,<10"]
 
 [project.scripts]
-tempra = "tempra.cli:main"
+failbudget = "failbudget.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 testpaths = ["tests"]
